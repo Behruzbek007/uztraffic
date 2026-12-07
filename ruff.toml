@@ -1,0 +1,8 @@
+# CI uchun minimal lint: sintaksis xatolari va aniqlanmagan nomlar.
+# Uslub qoidalari (import tartibi, annotatsiyalar) keyinroq bosqichma-bosqich yoqiladi.
+target-version = "py311"
+line-length = 120
+extend-exclude = ["notebooks", "frontend", "brand"]
+
+[lint]
+select = ["E9", "F63", "F7", "F82"]

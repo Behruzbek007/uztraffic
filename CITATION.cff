@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use OQIM AI, please cite it as below."
+type: software
+title: "OQIM AI: deep-reinforcement-learning traffic signal control simulated on Tashkent streets"
+authors:
+  - family-names: Yuldoshev
+    given-names: "Behro'z"
+    affiliation: Vatan University
+repository-code: "https://github.com/Kirito514/uztraffic"
+license: MIT
+version: "3.0.0"
+keywords:
+  - deep reinforcement learning
+  - deep Q-network
+  - adaptive traffic signal control
+  - traffic simulation
+  - OpenStreetMap
+  - Tashkent
+preferred-citation:
+  type: unpublished
+  title: "Adaptive Traffic Signal Control of an Isolated Urban Intersection with Deep Q-Networks: A Paired, Multi-Seed Simulation Study with Rule-Based Baselines, Reward Ablation and Observation-Robustness Analysis"
+  authors:
+    - family-names: Yuldoshev
+      given-names: "Behro'z"
+      affiliation: Vatan University
+  year: 2026
+  notes: "Manuscript"
