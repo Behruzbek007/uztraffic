@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ]
+  },
+  "skillOverrides": {
+    "brandkit": "off",
+    "core-web-vitals": "off",
+    "design-taste-frontend-v1": "off",
+    "design-taste-frontend": "off",
+    "full-output-enforcement": "off",
+    "gpt-taste": "off",
+    "high-end-visual-design": "off",
+    "image-to-code": "off",
+    "imagegen-frontend-mobile": "off",
+    "imagegen-frontend-web": "off",
+    "industrial-brutalist-ui": "off",
+    "minimalist-ui": "off",
+    "next-best-practices": "off",
+    "performance": "off",
+    "stitch-design-taste": "off",
+    "systematic-debugging": "off",
+    "vercel-react-best-practices": "off",
+    "web-quality-audit": "off"
+  }
+}

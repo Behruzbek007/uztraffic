@@ -16,11 +16,23 @@ __pycache__/
 .tmp/
 .DS_Store
 
-# AI yordamchi sozlamalari (uchinchi tomon "skill"lari, qayta tarqatilmaydi)
-.claude/
+# Claude Code: CLAUDE.md, .claude/agents va .claude/settings.json repoda;
+# uchinchi tomon ko'nikmalari (qayta tarqatilmaydi) va lokal sozlamalar — yo'q
+.claude/skills/
+.claude/settings.local.json
+.claude/worktrees/
+.claude/launch.json
 .agent/
 .agents/
 skills-lock.json
+
+# loyiha-shablon: saboqlar xotirasi (boshqa loyihalar tafsilotlari bilan) va uni o'rnatuvchi skript — faqat lokal
+xotira/
+scripts/boshla.sh
+
+# Haqiqiy/ichki hujjatlar — faqat lokal
+manba/*
+!manba/.gitkeep
 
 # Frontend
 frontend/node_modules/
@@ -42,9 +54,5 @@ frontend/public/city/
 # Simulyatsiya bazasi
 data/*.db
 
-# Kurs uchun ichki hujjatlar (lokal saqlanadi)
-Guruh4_Nazariy_Qism.docx
-loyiha.txt
-Oqim_AI_Hujjat.html
-Oqim_AI_ToLiq_Hujjat.html
+# Word hujjatlari repoga kirmaydi
 *.docx
