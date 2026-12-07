@@ -130,6 +130,17 @@ Then open:
 
 The API works without the frontend build; the pages then show how to build it.
 
+### Docker
+
+```bash
+docker build -t oqim-ai .
+docker run -p 8000:8000 oqim-ai
+```
+
+The image builds the street tiles and the web UI itself, so no Node.js or Python is
+needed on the host. Behind a reverse proxy with HTTPS it is ready for production; note
+that the `/gps` page needs HTTPS because browsers only share location over secure origins.
+
 **Frontend development** with hot reload: run `python run.py` in one terminal and
 `cd frontend && npm run dev` in another, then open http://localhost:5173
 (`/api` and `/ws` are proxied to port 8000).
