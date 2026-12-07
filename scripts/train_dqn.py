@@ -1,5 +1,5 @@
 """
-OQIM — DQN svetofor agentini o'qitish (Oqim_DQN_Colab.ipynb v2.0 bilan bir xil)
+OQIM — DQN svetofor agentini o'qitish (notebooks/Oqim_DQN_Colab.ipynb v2.0 bilan bir xil)
 
 Muhit:   holat [ns/50, ew/50, (qadam % 10)/10]
          4 harakat: NS15, EW15, NS30, EW30 (mos ravishda 8/8/15/15 mashina o'tadi)
