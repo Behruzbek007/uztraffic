@@ -25,3 +25,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # Python and Node versions are pinned on purpose (CI tests 3.11-3.13, Node 20);
+      # move them deliberately, together with the CI matrix.
+      - dependency-name: python
+        versions: [">=3.13"]
+      - dependency-name: node
+        versions: [">=21"]
