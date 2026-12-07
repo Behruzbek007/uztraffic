@@ -2,7 +2,7 @@
 # docker build -t oqim-ai . && docker run -p 8000:8000 oqim-ai
 
 # 1) Jonli xarita uchun ko'chalar kataklari (repodagi OSM grafigidan, yuklab olishsiz)
-FROM python:3.12-slim AS tiles
+FROM python:3.15-slim AS tiles
 WORKDIR /app
 RUN pip install --no-cache-dir "osmnx>=2.0"
 COPY scripts/build_city_tiles.py scripts/
@@ -20,7 +20,7 @@ COPY --from=tiles /app/frontend/public/city ./public/city
 RUN npm run build
 
 # 3) Server (osmnx va test kutubxonalarisiz)
-FROM python:3.12-slim
+FROM python:3.15-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=Asia/Tashkent
 WORKDIR /app
 COPY requirements.txt .
