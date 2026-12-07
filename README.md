@@ -1,488 +1,290 @@
-# Aqlli Shahar Trafik Boshqaruv Tizimi 🚦
+<div align="center">
 
-> Avtoraqam GPS kuzatuv orqali real vaqtda trafik boshqaruv va svetofor optimallashtirish tizimi.
+<img src="brand/logo/oqim-horizontal.svg" alt="OQIM AI" height="56">
 
-## Xususiyatlar
+**Deep-reinforcement-learning traffic signal control, simulated on real Tashkent streets**
 
-- 🛰️ **GPS Kuzatuv** — Har bir transport vositasini real vaqtda kuzatish
-- 🚦 **Aqlli Svetofor** — Trafikka moslashgan avtomatik svetofor (DQN)
-- 📊 **Tirbandlik Bashorati** — DBSCAN yordamida tirbandlik zonalarini aniqlash
-- 🚑 **Maxsus Transport Ustuvorligi** — Tez yordam uchun yo'lni oldindan ochish
-- 🗺️ **Live Dashboard** — Interaktiv xarita va statistika
+[![CI](https://github.com/Kirito514/uztraffic/actions/workflows/ci.yml/badge.svg)](https://github.com/Kirito514/uztraffic/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 
-## O'rnatish
+[English](#oqim-ai) · [O'zbekcha](#ozbekcha)
 
-```bash
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-```
+</div>
 
-## Ishga tushirish
+# OQIM AI
 
-```bash
-python src/simulation/city_simulator.py
-python src/server/main.py
-start web/index.html
-```
+OQIM AI is an open-source research prototype for **adaptive traffic signal control**.
+A Deep Q-Network (DQN) chooses green phases at signalised intersections of central
+Tashkent; the road graph comes from OpenStreetMap, vehicles are simulated agents, and a
+web dashboard shows the live state of the network.
 
-## Texnologiyalar
+> **Status:** research prototype. All traffic is simulated; no claim is made about
+> real-world performance. See [Results](#results) for what the model does and does not
+> achieve today.
 
-| Texnologiya | Vazifasi |
+![OQIM AI dashboard: live map of central Tashkent with congestion-coloured streets and signalised intersections](docs/images/dashboard.jpg)
+
+## The problem
+
+Tashkent's main road network (81 streets, 472 km) has a capacity of about
+**400,000 vehicles per day**, while the actual load is about **770,000 vehicles per day**,
+according to a presentation by the city's Traffic Management Center reported by
+[Kun.uz (16 March 2026)](https://kun.uz/en/news/2026/03/16/tashkent-seeks-to-double-public-transport-use-to-reduce-traffic-losses).
+Most intersections still run fixed-time signal plans that do not react to the queues
+actually present. OQIM AI explores whether a learned controller can allocate green time
+better, and builds the tooling to test that question honestly.
+
+## Features
+
+| | |
 |---|---|
-| **Python, FastAPI** | Backend server |
-| **PyTorch** | DQN neyron tarmoq |
-| **Scikit-learn** | DBSCAN klasterlash |
-| **Leaflet.js** | Web xarita |
-| **SQLite / PostgreSQL** | Ma'lumotlar bazasi |
+| **DQN signal control** | A 3→128→128→64→4 network picks one of four phases (N–S or E–W, 15 s or 30 s green). Trained with PyTorch (`scripts/train_dqn.py`), served in pure NumPy (`src/ai/dqn_policy.py`), so the server does not need PyTorch. |
+| **Fair AI vs fixed-time comparison** | Every intersection runs two *shadow* queue models on the same arrival stream, one DQN and one fixed 30/30 s timer, so the dashboard compares like with like. |
+| **DBSCAN congestion zones** | Slow or stopped vehicles are clustered with scikit-learn DBSCAN into congestion zones in real time. |
+| **GPS vehicle simulation** | 240 agents drive the OSM road graph, stop at red lights and queue at intersections. A phone can join as a real vehicle via `/gps`. |
+| **Emergency vehicle priority** | `POST /api/emergency/route` plans an ambulance route and pre-empts the signals along it. |
+| **Dashboard** | React + MapLibre: live map, intersection control, AI-vs-fixed analytics, emergency and event pages. |
+| **REST + WebSocket API** | FastAPI with OpenAPI docs at `/docs`; a 1 Hz snapshot stream on `/ws/realtime`. Contract: [docs/dashboard-api.md](docs/dashboard-api.md). |
 
-## Litsenziya
+## Architecture
 
-MIT License
-
----
-
-# OQIM AI — To'liq Kod va Qatorlar Tahlili (v2.0)
-
----
-
-## 1-qism: Kutubxonalar va Sozlamalar
-
-```python
-import torch
-import torch.nn as nn
-import torch.optim as optim
-import numpy as np
-import matplotlib.pyplot as plt
-from sklearn.cluster import DBSCAN
-from collections import deque
-import random
-import copy
-
-EPISODES      = 500
-BATCH_SIZE    = 64
-GAMMA         = 0.99
-EPSILON_START = 1.0
-EPSILON_END   = 0.01
-EPSILON_DECAY = 0.99     # v2.0: 0.995 → 0.99 (endi 460-epizodda 0.01 ga yetadi)
-LEARNING_RATE = 0.0005
-MEMORY_SIZE   = 10000    # v2.0: 5000 → 10000
-TARGET_UPDATE = 10
+```mermaid
+flowchart LR
+    OSM[(OpenStreetMap<br/>data/roads.json)] --> SIM
+    subgraph Backend [FastAPI server: src/]
+        SIM[City simulator<br/>simulation/city_simulator.py] --> SIG[Signal controllers<br/>simulation/signals.py]
+        SIG --> DQN[DQN policy, NumPy<br/>ai/dqn_policy.py]
+        SIM --> DB[DBSCAN congestion zones]
+        SIM --> EVP[Emergency pre-emption]
+        SIM --> API[REST /api/* + WebSocket /ws/realtime]
+    end
+    W[(data/dqn_weights.npz)] --> DQN
+    T[scripts/train_dqn.py<br/>PyTorch, offline] --> W
+    API --> UI[React dashboard<br/>frontend/]
+    GPS[Phone GPS page /gps] --> API
 ```
 
-### 1. Kutubxonalar — Har biri nima uchun?
+| Path | Contents |
+|---|---|
+| `src/simulation/` | City simulator, vehicle agents, signal phase machine, OSM loader |
+| `src/ai/` | DQN inference, congestion predictor, route recommender, chatbot |
+| `src/services/` | Traffic analyzer, signal optimizer, emergency vehicle pre-emption |
+| `src/api/main.py` | FastAPI app: pages, REST, WebSocket |
+| `frontend/` | The only web UI: landing page, dashboard, GPS page (React, Vite, MapLibre) |
+| `scripts/` | DQN training, OSM download, city tile builder |
+| `data/` | OSM road graphs and trained DQN weights |
+| `notebooks/` | Original Colab notebooks (DQN v2.0) |
+| `tests/` | pytest suite |
 
-`import torch` — PyTorch asosi. Neyron tarmoq tensorlarini yaratadi va hisoblaydi.
+## Quick start
 
-`import torch.nn as nn` — Qatlamlar: `Linear`, `ReLU`, `Sequential`. Neyron tarmoq shu orqali quriladi.
+Requirements: **Python 3.11–3.13** (tested on 3.12 and 3.13) and **Node.js 20+** for the
+web UI. No API keys are needed. The map basemap is loaded from
+[OpenFreeMap](https://openfreemap.org), so the dashboard needs internet access.
 
-`import torch.optim as optim` — Adam optimizatori. Modelni o'qitadi, parametrlarni yangilaydi.
+### macOS / Linux
 
-`import numpy as np` — Matematik hisob-kitoblar. `np.random.poisson()` — mashinalar kelishini simulyatsiya qiladi.
+```bash
+git clone https://github.com/Kirito514/uztraffic.git
+cd uztraffic
 
-`from sklearn.cluster import DBSCAN` — Tirbandlik zonalarini aniqlash algoritmi.
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
 
-`from collections import deque` — AI xotirasi (Replay Memory). To'lganda eskisini o'zi o'chiradi.
+# street tiles for the live map (built from the bundled OSM graph, no download)
+python scripts/build_city_tiles.py --graphml data/city_roads.graphml
 
-`import copy` — Target Network uchun modelning to'liq nusxasini oladi.
+# web UI
+cd frontend && npm ci && npm run build && cd ..
 
----
-
-### 2. Sozlamalar — Har bir qiymat nima qiladi?
-
-`EPISODES = 500` — AI 500 marta o'rganishga urinadi. `300` qilsak — yetarli o'rganmaydi. `1000` qilsak — ko'proq vaqt ketadi, aniqroq natija.
-
-`BATCH_SIZE = 64` — Har o'qitishda xotiradan 64 ta tajriba olinadi. `16` qilsak — tez lekin beqaror. `256` qilsak — sekin lekin barqaror.
-
-`GAMMA = 0.99` — Kelajak mukofotining og'irligi. `0.99` → kelajak deyarli hozirgi kabi muhim. `0.5` qilsak → AI faqat hozirgi tsiklni ko'radi. `1.0` qilsak → matematik muammo yuzaga keladi.
-
-`EPSILON_START = 1.0` — Boshida AI 100% tasodifiy harakat qiladi. `0.5` qilsak — boshdan yarmi tasodifiy, AI kam o'rganadi.
-
-`EPSILON_END = 0.01` — Oxirida AI 1% tasodifiy qoladi. `0.0` qilsak — AI yangi sharoitga moslasha olmaydi.
-
-`EPSILON_DECAY = 0.99` — Har epizodda `epsilon × 0.99`. v2.0 da 0.995 dan 0.99 ga tuzatildi. **Sabab:** 0.995 da epsilon 500 epizodda faqat 0.082 ga tushadi, 0.01 ga yetmaydi. 0.99 da esa ~460-epizodda maqsadga (0.01) yetadi.
-
-`LEARNING_RATE = 0.0005` — Adam optimallashtiruvchining qadami. `0.01` qilsak — model beqaror. `0.00001` qilsak — juda sekin o'rganadi.
-
-`MEMORY_SIZE = 10000` — Xotirada 10,000 ta tajriba saqlanadi. v2.0 da 5000 dan oshirildi — AI ko'proq tajribadan o'rganadi.
-
-`TARGET_UPDATE = 10` — Har 10 epizodda Target Network yangilanadi. `1` qilsak — maqsad beqaror. `100` qilsak — target juda eskiradi.
-
----
-
-## 2-qism: Chorraha Muhiti
-
-```python
-class Intersection:
-    def __init__(self):
-        self.ns_queue   = 0
-        self.ew_queue   = 0
-        self.step_count = 0
-        self.max_steps  = 200   # v2.0: 60 → 200
-
-    def reset(self):
-        self.ns_queue   = random.randint(0, 25)  # v2.0: 0 → 0-25
-        self.ew_queue   = random.randint(0, 25)  # v2.0: 0 → 0-25
-        self.step_count = 0
-        return self.get_state()
-
-    def get_state(self):
-        return np.array([
-            self.ns_queue / 50.0,   # v2.0: 40 → 50
-            self.ew_queue / 50.0,   # v2.0: 40 → 50
-            (self.step_count % 10) / 10.0
-        ], dtype=np.float32)
-
-    def step(self, action):
-        ns_incoming = np.random.poisson(8)
-        ew_incoming = np.random.poisson(6)
-        self.ns_queue += ns_incoming
-        self.ew_queue += ew_incoming
-
-        if   action == 0: ns_pass, ew_pass = 8,  0
-        elif action == 1: ns_pass, ew_pass = 0,  8
-        elif action == 2: ns_pass, ew_pass = 15, 0
-        else:             ns_pass, ew_pass = 0,  15
-
-        self.ns_queue = max(0, self.ns_queue - ns_pass)
-        self.ew_queue = max(0, self.ew_queue - ew_pass)
-
-        total_queue = self.ns_queue + self.ew_queue
-        imbalance = abs(self.ns_queue - self.ew_queue)  # v2.0: balans jarima
-        reward = 10.0 - total_queue * 0.5 - imbalance * 0.3
-
-        self.step_count += 1
-        done = self.step_count >= self.max_steps
-        return self.get_state(), reward, done
+python run.py
 ```
 
-### Muhit kodi — Har bir qator nima qiladi?
+### Windows (PowerShell)
 
-`self.ns_queue = random.randint(0, 25)` — v2.0: Navbat 0-25 orasida tasodifiy boshlanadi. Eski versiyada har safar 0 dan boshlardi — AI faqat "yengil" vaziyatlarni o'rgangan.
+```powershell
+git clone https://github.com/Kirito514/uztraffic.git
+cd uztraffic
 
-`self.max_steps = 200` — v2.0: Har epizod 200 tsikl (eski: 60). Real chorrahada 1 soat = ~240 tsikl. AI uzoq muddatli strategiya o'rganadi.
+python -m venv venv
+venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 
-`self.ns_queue / 50.0` — Normalizatsiya. 25 mashina → 0.5, 50+ → 1.0. v2.0 da 40 → 50 ga oshirildi.
+python scripts\build_city_tiles.py --graphml data\city_roads.graphml
 
-`imbalance = abs(self.ns_queue - self.ew_queue)` — v2.0 YANGI: Ikki yo'l orasidagi farq hisoblanadi.
+cd frontend; npm ci; npm run build; cd ..
 
-`reward = 10.0 - total * 0.5 - imbalance * 0.3` — v2.0: **balans jarima** qo'shildi — bitta yo'lda to'planib qolmaslik uchun.
-
-`np.random.poisson(8)` — Data qayerdan keladi: real sensor emas, matematik model. O'rtacha 8 ta mashina, har safar boshqacha. Bu haqiqiy transport oqimiga mos.
-
-`np.random.poisson(6)` — EW dan o'rtacha 6 ta. NS dan kam — asosiy va yonaki yo'lni modellashtiradi.
-
-`if action == 0: ns_pass, ew_pass = 8, 0` — 4 ta harakat:
-- Harakat 0 → NS qisqa yashil: 8 mashina o'tadi
-- Harakat 1 → EW qisqa yashil: 8 mashina o'tadi
-- Harakat 2 → NS uzun yashil: 15 mashina o'tadi
-- Harakat 3 → EW uzun yashil: 15 mashina o'tadi
-
-`max(0, self.ns_queue - ns_pass)` — Navbat manfiy bo'lmasligi uchun. 5 mashina bo'lsa, 8 o'tkazilsa — 0 bo'ladi, -3 emas.
-
-`reward = 10.0 - total_queue * 0.5` — Mukofot: 0 mashina → +10, 20 mashina → 0, 40 mashina → -10, 80 mashina → -30. `0.5` ni `1.0` qilsak — AI qattiqroq jazolanadi, tezroq lekin beqaror o'rganadi.
-
-`done = self.step_count >= self.max_steps` — 60 tsikl to'lganda `True`. AI yangi epizod boshlaydi. Bu bo'lmasa AI cheksiz o'ynab ketadi.
-
-`return self.get_state(), reward, done` — Uchta qaytaradi: yangi holat, mukofot, tugadimi. Bu RL standart interfeysi.
-
----
-
-## 3-qism: Neyron Tarmoq (DQN)
-
-```python
-class DQN(nn.Module):
-    def __init__(self, state_size=3, action_size=4):
-        super(DQN, self).__init__()
-        self.network = nn.Sequential(
-            nn.Linear(state_size, 128),
-            nn.ReLU(),
-            nn.Linear(128, 128),
-            nn.ReLU(),
-            nn.Linear(128, 64),
-            nn.ReLU(),
-            nn.Linear(64, action_size)
-        )
-
-    def forward(self, x):
-        return self.network(x)
+python run.py
 ```
 
-### Neyron tarmoq kodi — Har bir qator nima qiladi?
+Then open:
 
-`class DQN(nn.Module)` — `nn.Module` dan meros oladi. PyTorch da har bir model shunday yaratiladi.
+| URL | Page |
+|---|---|
+| http://localhost:8000 | Landing page |
+| http://localhost:8000/dashboard | Dashboard |
+| http://localhost:8000/gps | Send your phone's GPS as a vehicle |
+| http://localhost:8000/docs | API documentation |
 
-`super(DQN, self).__init__()` — Asosiy `nn.Module` klassini ishga tushiradi. Bu bo'lmasa PyTorch qatlamlarni ko'rmaydi.
+The API works without the frontend build; the pages then show how to build it.
 
-`nn.Sequential(...)` — Qatlamlar ketma-ket joylashadi. Biri chiqishi keyingisiga kiradi.
+**Frontend development** with hot reload: run `python run.py` in one terminal and
+`cd frontend && npm run dev` in another, then open http://localhost:5173
+(`/api` and `/ws` are proxied to port 8000).
 
-`nn.Linear(state_size, 128)` — 3 ta kirish → 128 ta signal. Ichida `3×128 + 128 = 512` ta o'rganuvchi parametr. `64` qilsak — kam parametr, murakkab qonuniyatlarni o'rgana olmaydi. `512` qilsak — ko'p parametr, sekin.
+### Tests and lint
 
-`nn.ReLU()` — `f(x) = max(0, x)`. Manfiy signallarni 0 ga tushiradi. Bu bo'lmasa — barcha qatlamlar bitta chiziqli funksiyaga teng bo'ladi, AI murakkab qonuniyat o'rgana olmaydi. `Sigmoid` qilsak — gradient yo'qolib ketishi muammosi yuzaga keladi.
-
-`nn.Linear(64, action_size)` — `action_size=4`. 64 ta signal → 4 ta Q-qiymat. Har bir qiymat — bir harakatning baholari. `6` qilsak — 6 ta harakat kerak bo'lardi.
-
-`def forward(self, x)` — `model(state)` chaqirilganda avtomatik ishga tushadi. Kirish → tarmoq → chiqish.
-
----
-
-## 4-qism: Replay Memory (AI Xotirasi)
-
-```python
-class ReplayMemory:
-    def __init__(self, capacity):
-        self.memory = deque(maxlen=capacity)
-
-    def push(self, state, action, reward, next_state, done):
-        self.memory.append((state, action, reward, next_state, done))
-
-    def sample(self, batch_size):
-        return random.sample(self.memory, batch_size)
-
-    def __len__(self):
-        return len(self.memory)
+```bash
+pip install ruff
+python -m pytest tests          # 13 tests, about 1 minute
+ruff check src scripts tests run.py
+cd frontend && npm run lint
 ```
 
-### Replay Memory kodi — Har bir qator nima qiladi?
+### Retraining the DQN (optional)
 
-`deque(maxlen=5000)` — Ikkala tomoni bor navbat. `maxlen` to'lganda avtomatik eng eskisini o'chiradi. Oddiy `list` ishlatilsa — qo'lda o'chirish kerak bo'lardi.
-
-`self.memory.append((state, action, reward, next_state, done))` — Har tsiklda 5 elementli tajriba yoziladi. Faqat `(state, action)` saqlasak — Bellman tenglamasi hisoblanmaydi.
-
-`random.sample(self.memory, batch_size)` — 5000 tajribadan tasodifiy 64 tasi olinadi. `list(self.memory)[:64]` qilsak — faqat eng so'nggi 64 ta olinar edi — ketma-ket tajribalar korrelyatsiyali, neyron tarmoq siljib ketadi.
-
-`def __len__` — `len(memory)` chaqirilganda ishlaydi. O'qitishni boshlash uchun xotirada 64 tajriba borligini tekshirishda ishlatiladi.
-
----
-
-## 5-qism: O'qitish Funksiyasi
-
-```python
-def train_step(model, target_model, memory, optimizer):
-    if len(memory) < BATCH_SIZE:
-        return
-
-    batch       = memory.sample(BATCH_SIZE)
-    states      = torch.FloatTensor([b[0] for b in batch])
-    actions     = torch.LongTensor([b[1] for b in batch])
-    rewards     = torch.FloatTensor([b[2] for b in batch])
-    next_states = torch.FloatTensor([b[3] for b in batch])
-    dones       = torch.FloatTensor([b[4] for b in batch])
-
-    current_q = model(states).gather(1, actions.unsqueeze(1))
-
-    with torch.no_grad():
-        next_q = target_model(next_states).max(1)[0]
-
-    target_q = rewards + GAMMA * next_q * (1 - dones)
-
-    loss = nn.SmoothL1Loss()(current_q, target_q.unsqueeze(1))
-    optimizer.zero_grad()
-    loss.backward()
-    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-    optimizer.step()
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+python scripts/train_dqn.py     # writes data/dqn_weights.npz
 ```
 
-### O'qitish funksiyasi — Har bir qator nima qiladi?
+### Rebuilding the map data (optional)
 
-`if len(memory) < BATCH_SIZE: return` — Xotirada 64 tajribadan kam bo'lsa o'qitmaymiz. Boshida xotira bo'sh.
+`data/roads.json` and `data/city_roads.graphml` are already in the repository. To rebuild
+them, or to build street tiles for the whole city, see the docstrings of
+`src/simulation/osm_loader.py`, `scripts/fetch_tashkent_osm.py` and
+`scripts/build_city_tiles.py`. These scripts download from the OSM Overpass API.
 
-`torch.FloatTensor([b[0] for b in batch])` — 64 ta tajribadan holatlarni olib tensor yasaydi. `FloatTensor` — neyron tarmoq kasr son bilan ishlaydi.
+## Results
 
-`torch.LongTensor([b[1] for b in batch])` — Harakatlar butun son (0,1,2,3). `gather` uchun `LongTensor` kerak.
+**1. Training environment** (single isolated intersection, Poisson arrivals, 500 episodes;
+the values are stored in `data/dqn_weights.npz`):
 
-`model(states).gather(1, actions.unsqueeze(1))` — `model(states)` → 64×4 ta Q-qiymat matritsasi. `.gather` → har holat uchun faqat bajarilgan harakatning Q-qiymatini oladi. Masalan holat 5 da harakat 2 bo'lsa — faqat `q[5][2]` olinadi.
+| Metric | Value |
+|---|---|
+| Mean episode reward, first 20 episodes | −31,477.6 |
+| Mean episode reward, last 20 episodes | 11.3 |
+| Greedy evaluation, 50 episodes: DQN | **105.3** |
+| Greedy evaluation, 50 episodes: fixed 30/30 s timer | −8,045.8 |
 
-`with torch.no_grad(): next_q = target_model(next_states).max(1)[0]` — Target model orqali keyingi holatdagi maksimal Q-qiymat. `no_grad()` — gradient hisoblanmaydi, tezroq. `.max(1)[0]` — har qator bo'yicha maksimum, qiymatlar (indekslar emas).
+**2. City simulation** (18 intersections, 240 vehicles; mean waiting time over the last
+5 minutes after 30 simulated minutes, shadow queues with identical arrivals; seeds 1–3):
 
-`target_q = rewards + GAMMA * next_q * (1 - dones)` — Bellman tenglamasi: `target = r + 0.99 × next_q`. `(1 - dones)` — epizod tugagan bo'lsa kelajak mukofoti nol.
+| Controller | Mean wait per vehicle |
+|---|---|
+| DQN | 16.6 s |
+| Fixed 30/30 s | 14.2 s |
 
-`nn.SmoothL1Loss()(current_q, target_q.unsqueeze(1))` — Hisoblangan va maqsad Q-qiymat orasidagi xatolik. `MSELoss` qilsak — katta xatolarda gradient portlaydi. `SmoothL1` katta xatolarda chiziqli ishlaydi.
+In the city simulation the current DQN is **about 17% worse** than the fixed-time plan.
+The policy was trained on a heavily loaded single intersection (about 14 arrivals per step
+against at most 15 departures) and does not transfer to the lighter, network-level demand
+of the simulator. Closing this gap means training on the simulator's own demand
+distribution; it is the main open problem of the project
+(see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
-`optimizer.zero_grad()` — Oldingi gradientlarni tozalaydi. Bo'lmasa — gradientlar qo'shiladi, noto'g'ri yangilanish.
+## Research paper
 
-`loss.backward()` — Backpropagation. Xatolikni har parametrga nisbatan differensiallab gradient hisoblaydi.
+The method is described in a paper by the author:
 
-`clip_grad_norm_(model.parameters(), 1.0)` — Gradient normi 1.0 dan oshsa qisqartiradi. `2.0` qilsak — katta gradientlarga ruxsat, beqaror. `0.1` qilsak — juda kichik, sekin o'rganadi.
+> B. Yuldoshev. *Adaptive Traffic Signal Control of an Isolated Urban Intersection with
+> Deep Q-Networks: A Paired, Multi-Seed Simulation Study with Rule-Based Baselines, Reward
+> Ablation and Observation-Robustness Analysis.* Manuscript, 2026.
 
-`optimizer.step()` — Gradientlar asosida parametrlar yangilanadi: `θ = θ - lr × gradient`. Bu bo'lmasa — hisoblangan lekin hech narsa o'zgarmaydi.
+If you use OQIM AI in your work, please cite it with [CITATION.cff](CITATION.cff)
+(GitHub's "Cite this repository" button).
+
+## Data and third-party content
+
+- **Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors**,
+  available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/).
+  The files in `data/` (`*.graphml`, `roads*.json`) and the generated street tiles are
+  derived from OSM and remain under the ODbL, not the MIT license.
+- Basemap tiles: [OpenFreeMap](https://openfreemap.org) / © OpenMapTiles, © OpenStreetMap contributors.
+- Photos in `frontend/public/photos/` and `brand/brandbook/img/` are from Unsplash under
+  the [Unsplash License](https://unsplash.com/license); authors are listed in
+  `frontend/public/photos/credits.txt`.
+- Fonts: Inter and Instrument Serif in `brand/brandbook/fonts/` (SIL Open Font License);
+  the web UI loads Bricolage Grotesque and Instrument Sans from Google Fonts.
+- Icons: [Tabler Icons](https://tabler.io/icons) (MIT) via Iconify.
+
+## Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Bug reports and ideas go to
+[GitHub Issues](https://github.com/Kirito514/uztraffic/issues).
+
+## License
+
+The source code is released under the [MIT License](LICENSE).
+OpenStreetMap-derived data is under the ODbL (see above).
 
 ---
 
-## 6-qism: Asosiy O'qitish Sikli
+<a id="ozbekcha"></a>
 
-```python
-env          = Intersection()
-model        = DQN(state_size=3, action_size=4)
-target_model = copy.deepcopy(model)
-optimizer    = optim.Adam(model.parameters(), lr=LEARNING_RATE)
-memory       = ReplayMemory(MEMORY_SIZE)
-epsilon      = EPSILON_START
-reward_log   = []
+# O'zbekcha
 
-for episode in range(EPISODES):
-    state        = env.reset()
-    total_reward = 0
+**OQIM AI** — svetoforlarni moslashuvchan boshqarish bo'yicha ochiq kodli tadqiqot
+prototipi. Deep Q-Network (DQN) Toshkent markazidagi chorrahalarda yashil fazani tanlaydi;
+yo'l grafigi OpenStreetMap'dan olingan, mashinalar simulyatsiya qilinadi, natija veb
+panelda real vaqtda ko'rinadi.
 
-    for step in range(env.max_steps):
-        if random.random() < epsilon:
-            action = random.randint(0, 3)
-        else:
-            with torch.no_grad():
-                q_values = model(torch.FloatTensor(state))
-                action   = q_values.argmax().item()
+> **Holat:** tadqiqot prototipi. Barcha trafik simulyatsiya; real yo'llardagi samaradorlik
+> haqida da'vo qilinmaydi.
 
-        next_state, reward, done = env.step(action)
-        memory.push(state, action, reward, next_state, done)
-        state         = next_state
-        total_reward += reward
+## Muammo
 
-        train_step(model, target_model, memory, optimizer)
+Kun.uz (2026-yil 16-mart) keltirgan Toshkent Harakatni boshqarish markazi taqdimotiga
+ko'ra, shaharning asosiy yo'llari (81 ko'cha, 472 km) kuniga taxminan **400 ming**
+mashinaga mo'ljallangan, amalda esa kuniga **770 mingga yaqin** mashina harakatlanadi
+([manba](https://kun.uz/en/news/2026/03/16/tashkent-seeks-to-double-public-transport-use-to-reduce-traffic-losses)).
+Ko'p chorrahalar hamon navbatga qaramaydigan fiks taymer bilan ishlaydi.
 
-        if done:
-            break
+## Imkoniyatlar
 
-    epsilon = max(EPSILON_END, epsilon * EPSILON_DECAY)
+- **DQN svetofor** — 4 harakat (NS/EW, 15/30 s yashil); PyTorch'da o'qitiladi, serverda sof NumPy.
+- **Adolatli taqqoslash** — har chorrahada bir xil oqim bilan DQN va fiks taymer "soya" navbatlari parallel yuradi.
+- **DBSCAN tirbandlik zonalari** — sekin yoki to'xtagan mashinalar klasterlarga ajratiladi.
+- **GPS simulyatsiya** — 240 mashina OSM yo'llarida yuradi; telefon `/gps` orqali haqiqiy mashina sifatida ulanadi.
+- **Tez yordam ustuvorligi** — marshrut bo'yidagi svetoforlar oldindan ochiladi.
+- **Dashboard** — React + MapLibre: jonli xarita, chorrahalar, AI tahlil, tez yordam, hodisalar.
 
-    if episode % TARGET_UPDATE == 0:
-        target_model.load_state_dict(model.state_dict())
+## O'rnatish va ishga tushirish
 
-    reward_log.append(total_reward)
+Kerak: **Python 3.11–3.13** va **Node.js 20+**. API kalitlar kerak emas.
 
-    if episode % 50 == 0:
-        print(f"Epizod {episode:3d} | Reward: {total_reward:7.1f} | Epsilon: {epsilon:.3f}")
+```bash
+python3 -m venv venv
+source venv/bin/activate            # Windows: venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python scripts/build_city_tiles.py --graphml data/city_roads.graphml
+cd frontend && npm ci && npm run build && cd ..
+python run.py
 ```
 
-### Asosiy sikl — Har bir qator nima qiladi?
+So'ng http://localhost:8000/dashboard ni oching. Testlar: `python -m pytest tests`.
 
-`copy.deepcopy(model)` — Asosiy modelning to'liq nusxasi. Target Network shu. `copy.copy()` qilsak — faqat havola nusxalanadi, haqiqiy nusxa emas — bir o'zgarganda ikkinchisi ham o'zgaradi.
+## Natijalar
 
-`optim.Adam(model.parameters(), lr=LEARNING_RATE)` — Adam optimizatori. `SGD` qilsak — har parametrga bir xil o'rganish tezligi, DQN da kam samarali.
+O'qitish muhitida (bitta chorraha) DQN fiks taymerdan ancha yaxshi: baholash bahosi
+105.3 ga qarshi −8045.8. Shahar simulyatsiyasida esa hozirgi model fiks taymerdan
+**taxminan 17% yomonroq** (o'rtacha kutish 16.6 s ga qarshi 14.2 s), chunki u juda
+yuklangan chorrahada o'qitilgan va shahar oqimiga moslashmagan. Bu loyihaning asosiy
+ochiq muammosi.
 
-`env.reset()` — Har epizod boshida muhit nolga qaytadi. Birinchi holat qaytariladi.
+## Ilmiy maqola
 
-`if random.random() < epsilon: action = random.randint(0, 3)` — Tasodifiy son epsilondan kichik bo'lsa — tasodifiy harakat (eksploratsiya). Boshida epsilon = 1.0 → hammasi tasodifiy.
+Usul muallifning *"Adaptive Traffic Signal Control of an Isolated Urban Intersection with
+Deep Q-Networks…"* (2026, qo'lyozma) maqolasida yoritilgan. Iqtibos uchun:
+[CITATION.cff](CITATION.cff).
 
-`q_values.argmax().item()` — 4 ta Q-qiymatdan eng kattasining indeksini oladi. `.item()` — Python songa aylantiradi.
+## Ma'lumotlar va litsenziya
 
-`memory.push(state, action, reward, next_state, done)` — Har tsikl tajribasi xotiraga yoziladi.
+Kod — [MIT](LICENSE). `data/` dagi xarita ma'lumotlari
+**© OpenStreetMap hissadorlari**, [ODbL](https://opendatacommons.org/licenses/odbl/)
+litsenziyasi ostida. Fotosuratlar — Unsplash litsenziyasi.
 
-`state = next_state` — Holat yangilanadi. Bu bo'lmasa — AI bir joyda qotib qoladi.
-
-`train_step(...)` — Har tsiklda o'qitish. Agar faqat epizod oxirida o'qitilsa — AI sekinroq o'rganadi.
-
-`if done: break` — Epizod tugasa, qolgan tsikllarni o'tkazib yuboradi.
-
-`epsilon = max(EPSILON_END, epsilon * EPSILON_DECAY)` — Epsilon kamayadi. `max(0.01, ...)` — 0.01 dan pastga tushmaydi.
-
-`target_model.load_state_dict(model.state_dict())` — Har 10 epizodda asosiy model parametrlari target ga nusxalanadi.
-
-`reward_log.append(total_reward)` — Har epizod mukofoti saqlanadi. Grafik uchun kerak.
-
----
-
-## 7-qism: DBSCAN — Tirbandlik Aniqlash
-
-```python
-n_cars = 80
-car_positions = np.random.randn(n_cars, 2) * 10
-
-jam_center = np.random.uniform(-5, 5, (3, 2))
-for center in jam_center:
-    cluster = center + np.random.randn(15, 2) * 1.5
-    car_positions = np.vstack([car_positions, cluster])
-
-dbscan = DBSCAN(eps=6, min_samples=8)
-labels = dbscan.fit_predict(car_positions)
-
-n_jams = len(set(labels)) - (1 if -1 in labels else 0)
-print(f"Aniqlangan tirbandlik zonalari: {n_jams} ta")
-print(f"Erkin mashinalar: {(labels == -1).sum()} ta")
-```
-
-### DBSCAN kodi — Har bir qator nima qiladi?
-
-`np.random.randn(n_cars, 2) * 10` — 80 ta mashinaning (x, y) koordinatasi. Tasodifiy tarqalgan — erkin harakatlanayotgan mashinalar.
-
-`np.random.uniform(-5, 5, (3, 2))` — 3 ta tirbandlik markazini tasodifiy joylashtiradi.
-
-`center + np.random.randn(15, 2) * 1.5` — Har markaz atrofida 15 ta mashina. `1.5` — qancha yaqin joylashgani. `0.5` qilsak — juda zich probka. `5` qilsak — siyrak, probka aniqlanmasligi mumkin.
-
-`DBSCAN(eps=6, min_samples=8)` — `eps=6`: 6 metr radius. `min_samples=8`: kamida 8 mashina bo'lsa probka. `eps=2` qilsak — juda mayda probkalar. `eps=20` qilsak — butun yo'l bir klaster.
-
-`labels = dbscan.fit_predict(car_positions)` — Har mashina uchun klaster raqami. `-1` → erkin mashina. `0`, `1`, `2` → probka zonalari.
-
-`len(set(labels)) - (1 if -1 in labels else 0)` — Nechta unique klaster bor. `-1` shovqin bo'lgani uchun 1 ta ayriladi.
-
----
-
-## 8-qism: Natijalar va Grafik
-
-```python
-plt.figure(figsize=(12, 4))
-
-plt.subplot(1, 2, 1)
-window = 20
-smoothed = np.convolve(reward_log, np.ones(window)/window, mode='valid')
-plt.plot(reward_log, alpha=0.3, color='steelblue', label='Har epizod')
-plt.plot(range(window-1, len(reward_log)), smoothed,
-         color='steelblue', lw=2, label=f"{window}-epizod o'rtacha")
-plt.title("DQN O'qitish: Mukofot Dinamikasi")
-plt.xlabel('Epizod')
-plt.ylabel('Umumiy Mukofot')
-plt.legend()
-plt.grid(True, alpha=0.3)
-
-plt.subplot(1, 2, 2)
-scenarios = ['Hozirgi\n(Fiks)', 'AI\n(DQN)', 'Kelajak\n(V2X)']
-values    = [233, 11, 6.7]
-colors    = ['#e74c3c', '#3498db', '#2ecc71']
-bars = plt.bar(scenarios, values, color=colors, width=0.5)
-for bar, val in zip(bars, values):
-    plt.text(bar.get_x() + bar.get_width()/2,
-             bar.get_height() + 3, str(val), ha='center', fontweight='bold')
-plt.title("O'rtacha Kutayotgan Mashinalar Soni")
-plt.ylabel('Mashinalar soni')
-plt.grid(axis='y', alpha=0.3)
-
-plt.tight_layout()
-plt.show()
-```
-
-### Grafik kodi — Har bir qator nima qiladi?
-
-`figsize=(12, 4)` — Grafik kengligi 12, balandligi 4 dyuym. Kichiklashtirsa — yozuvlar ustma-ust tushadi.
-
-`plt.subplot(1, 2, 1)` — 1 qator, 2 ustun, birinchi katak. Ikki grafik yonma-yon joylashadi.
-
-`np.convolve(reward_log, np.ones(window)/window, mode='valid')` — 20 epizodlik skользящий o'rtacha. Grafik silliqlashadi, shovqin kamayadi. `window=5` qilsak — kam silinqlashtiradi. `window=100` qilsak — juda silliq, tafsilotlar yo'qoladi.
-
-`alpha=0.3` — Shaffoflik. Xom reward past shaffof, o'rtacha ustida to'q chiziq — ikkalasi ko'rinadi.
-
-`plt.bar(scenarios, values, color=colors, width=0.5)` — Uch stsenariy taqqoslama bar diagrammasi: qizil (yomon), ko'k (AI), yashil (kelajak).
-
----
-
-## 9. NIMA UCHUN AYNAN SHU ALGORITMLAR?
-
-### DQN — nima uchun? (Q-Table emas)
-Q-Table minglab holat uchun juda katta jadval kerak. DQN neyron tarmoq bilan istalgan holatni bashorat qiladi. Yangi ko'rilmagan holatlarda ham ishlaydi.
-
-### PyTorch — nima uchun? (TensorFlow emas)
-Dinamik grafik — debug oson. Akademik standart. Kod qisqa va tushunarli.
-
-### DBSCAN — nima uchun? (K-Means emas)
-K-Means da klaster soni oldindan berilishi kerak. Probka soni noma'lum. DBSCAN o'zi topadi, har qanday shaklda ishlaydi.
-
-### SmoothL1Loss — nima uchun? (MSE emas)
-Q-qiymatlar ba'zan juda katta. MSE da gradient portlaydi. SmoothL1 katta xatolarda chiziqli ishlaydi — xavfsiz.
-
-### Puasson taqsimoti — nima uchun? (Uniform emas)
-Real transport oqimi Puasson qonuniga bo'ysunadi. Uniform sun'iy va noto'g'ri.
-
-### Adam — nima uchun? (SGD emas)
-Har parametrga adaptiv o'rganish tezligi. DQN da parametrlar juda farqli — Adam buni hisobga oladi.
-
-### Target Network — nima uchun? (Bitta model emas)
-Bitta model bilan maqsad va hisob bir joydan — beqarorlik. Target "barqaror nishon" bo'lib xizmat qiladi.
-
+Hissa qo'shish: [CONTRIBUTING.md](CONTRIBUTING.md). Batafsil o'zbekcha texnik tahlillar:
+[docs/notes/](docs/notes/).
