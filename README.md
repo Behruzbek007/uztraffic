@@ -6,6 +6,7 @@
 
 [![CI](https://github.com/Kirito514/uztraffic/actions/workflows/ci.yml/badge.svg)](https://github.com/Kirito514/uztraffic/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Kirito514/uztraffic/badge)](https://scorecard.dev/viewer/?uri=github.com/Kirito514/uztraffic)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 
 **Live demo: [oqim.numbo.uz](https://oqim.numbo.uz)** · [Dashboard](https://oqim.numbo.uz/dashboard) · [API docs](https://oqim.numbo.uz/docs)
@@ -46,7 +47,7 @@ better, and builds the tooling to test that question honestly.
 | **DBSCAN congestion zones** | Slow or stopped vehicles are clustered with scikit-learn DBSCAN into congestion zones in real time. |
 | **GPS vehicle simulation** | 240 agents drive the OSM road graph, stop at red lights and queue at intersections. A phone can join as a real vehicle via `/gps`. |
 | **Emergency vehicle priority** | `POST /api/emergency/route` plans an ambulance route and pre-empts the signals along it. |
-| **Dashboard** | React + MapLibre: live map, intersection control, AI-vs-fixed analytics, emergency and event pages. |
+| **Dashboard** | React + MapLibre live map of central Tashkent with an in-browser traffic animation on the OSM street tiles. *Work in progress:* the dashboard is not yet connected to the backend API; the intersection list and the analytics page show clearly labelled sample data, and the emergency and events pages are placeholders (see [good first issues](https://github.com/Kirito514/uztraffic/labels/good%20first%20issue)). |
 | **REST + WebSocket API** | FastAPI with OpenAPI docs at `/docs`; a 1 Hz snapshot stream on `/ws/realtime`. Contract: [docs/dashboard-api.md](docs/dashboard-api.md). |
 
 ## Architecture
@@ -63,15 +64,15 @@ flowchart LR
     end
     W[(data/dqn_weights.npz)] --> DQN
     T[scripts/train_dqn.py<br/>PyTorch, offline] --> W
-    API --> UI[React dashboard<br/>frontend/]
+    API -. not yet wired .-> UI[React dashboard<br/>frontend/]
     GPS[Phone GPS page /gps] --> API
 ```
 
 | Path | Contents |
 |---|---|
 | `src/simulation/` | City simulator, vehicle agents, signal phase machine, OSM loader |
-| `src/ai/` | DQN inference, congestion predictor, route recommender, chatbot |
-| `src/services/` | Traffic analyzer, signal optimizer, emergency vehicle pre-emption |
+| `src/ai/` | DQN inference (`dqn_policy.py`); earlier prototypes not used by the server: congestion predictor, route recommender, chatbot |
+| `src/services/` | Earlier prototypes (traffic analyzer, Q-learning signal optimizer, emergency pre-emption), covered by tests but not used by the server |
 | `src/api/main.py` | FastAPI app: pages, REST, WebSocket |
 | `frontend/` | The only web UI: landing page, dashboard, GPS page (React, Vite, MapLibre) |
 | `scripts/` | DQN training, OSM download, city tile builder |
@@ -224,9 +225,9 @@ If you use OQIM AI in your work, please cite it with [CITATION.cff](CITATION.cff
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+Contributions are welcome — issues labelled [good first issue](https://github.com/Kirito514/uztraffic/labels/good%20first%20issue) are a good place to start. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [Code of Conduct](CODE_OF_CONDUCT.md). Bug reports and ideas go to
-[GitHub Issues](https://github.com/Kirito514/uztraffic/issues).
+[GitHub Issues](https://github.com/Kirito514/uztraffic/issues). Security problems: please report privately, see [SECURITY.md](SECURITY.md).
 
 ## License
 
@@ -264,7 +265,7 @@ Ko'p chorrahalar hamon navbatga qaramaydigan fiks taymer bilan ishlaydi.
 - **DBSCAN tirbandlik zonalari** — sekin yoki to'xtagan mashinalar klasterlarga ajratiladi.
 - **GPS simulyatsiya** — 240 mashina OSM yo'llarida yuradi; telefon `/gps` orqali haqiqiy mashina sifatida ulanadi.
 - **Tez yordam ustuvorligi** — marshrut bo'yidagi svetoforlar oldindan ochiladi.
-- **Dashboard** — React + MapLibre: jonli xarita, chorrahalar, AI tahlil, tez yordam, hodisalar.
+- **Dashboard** — React + MapLibre jonli xarita. *Ish jarayonida:* dashboard hali backend API'ga ulanmagan; chorrahalar ro'yxati va AI tahlil namunaviy ma'lumot ko'rsatadi, tez yordam va hodisalar sahifalari bo'sh.
 
 ## O'rnatish va ishga tushirish
 
