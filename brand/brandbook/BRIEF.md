@@ -1,7 +1,7 @@
 # OQIM AI — Brand Book brifi (v2, Apple uslubi) — barcha agentlar uchun umumiy
 
 ## Loyiha
-**OQIM AI** — Toshkent chorrahalaridagi svetoforlarni sun’iy intellekt (Deep Q-Network) bilan real vaqtda boshqaruvchi tizim. GPS → DBSCAN tirbandlik zonalari → DQN qarori → svetofor fazasi; tez yordam uchun “yashil to‘lqin”. Muallif: “Guruh 4” talabalar jamoasi (Sun’iy intellekt asoslari, 2025–2026).
+**OQIM AI** — Toshkent chorrahalaridagi svetoforlarni sun’iy intellekt (Deep Q-Network) bilan real vaqtda boshqaruvchi tizim. GPS → DBSCAN tirbandlik zonalari → DQN qarori → svetofor fazasi; tez yordam uchun “yashil to‘lqin”. Muallif: Behro‘z Yuldoshev (loyiha “Sun’iy intellekt asoslari” kursida boshlangan, 2025–2026).
 Shior: **“Toshkent tirbandliksiz. Har chorrahada aqlli qaror.”**
 Atributlar: **Oqimli · Aqlli · Ishonchli · Toshkentcha · Ochiq.**
 Ovoz: qisqa, aniq, xotirjam; mubolag‘asiz; texnik atamani oddiy tilda tushuntiradi. Uydirma raqam, uydirma hamkor logotiplari, uydirma odam portretlari — taqiqlangan.
@@ -57,7 +57,7 @@ Mualliflar: `img/photo-credits.txt` — brand book oxirida “Fotosuratlar: … 
 - **Muqova**: to‘q (Tun qorasi) yoki to‘liq foto (hero.webp) ustida; katta Inter 600 “Brand” + Instrument Serif italik “Guidelines”/“qo‘llanma”; yuqori o‘ng burchakda logo belgisining katta, kesilgan bo‘lagi; pastda 5 nuqtali ko‘rsatkich.
 - **Bo‘lim muqovalari** (01 Logo, 02 Rang, 03 Tipografiya, 04 Tasvir, 05 Brend qo‘llanilishi, 06 Ish yuritish): to‘q fon, pastki chapda katta raqam + nom (nomning bir so‘zi Instrument Serif italik, O‘rik rangda), mayda mundarija qatori, kesilgan belgi bo‘lagi.
 - **Ichki sahifalar**: oq fon; yuqorida mayda “OQIM AI · Brend qo‘llanmasi” va yil; chapda ~34% ustun (pill yorliq + sarlavha + qisqa matn), o‘ngda katta vizual (28 px radiusli karta/foto/maket); pastda sahifa raqami. Juda havodor.
-- Ketma-ketlik: muqova → kirish maktubi (Guruh 4 jamoasi imzosi, portretsiz) → mundarija → brend atributlari → missiya/ovoz → 01 Logo (g‘oya, asosiy logo, qurilish va bo‘sh maydon, minimal o‘lcham, variantlar, to‘g‘ri/noto‘g‘ri ✓/✗, fonlar) → 02 Rang (umumiy bloklar nisbatda, asosiy, ikkilamchi + kulrang, signal ranglari, kontrast/WCAG) → 03 Tipografiya (Inter, Instrument Serif, shkala va ierarxiya, o‘zbek imlosi) → 04 Tasvir (tamoyillar ✓/✗, 2–3 foto kollaj, naqsh) → 05 Brend (ijtimoiy tarmoq, panjara tizimi, postlar, veb-sayt, mobil, UI komponentlar: pill tugma, yorliq, karta, shisha) → 06 Ish yuritish (vizitka, blank, konvert, banner, ikonografiya, aloqa) → “Rahmat”.
+- Ketma-ketlik: muqova → kirish maktubi (muallif imzosi, portretsiz) → mundarija → brend atributlari → missiya/ovoz → 01 Logo (g‘oya, asosiy logo, qurilish va bo‘sh maydon, minimal o‘lcham, variantlar, to‘g‘ri/noto‘g‘ri ✓/✗, fonlar) → 02 Rang (umumiy bloklar nisbatda, asosiy, ikkilamchi + kulrang, signal ranglari, kontrast/WCAG) → 03 Tipografiya (Inter, Instrument Serif, shkala va ierarxiya, o‘zbek imlosi) → 04 Tasvir (tamoyillar ✓/✗, 2–3 foto kollaj, naqsh) → 05 Brend (ijtimoiy tarmoq, panjara tizimi, postlar, veb-sayt, mobil, UI komponentlar: pill tugma, yorliq, karta, shisha) → 06 Ish yuritish (vizitka, blank, konvert, banner, ikonografiya, aloqa) → “Rahmat”.
 
 ### Maket fayllari (`img/`, maket agenti yaratadi)
 `mock-business-card.jpg` 1600×1000 · `mock-letterhead.jpg` 1200×1500 · `mock-envelope.jpg` 1600×1000 · `mock-laptop.jpg` 1600×1000 (yangi landing) · `mock-phone.jpg` 1000×1400 (landing mobil) · `social-1.png`, `social-2.png`, `social-3.png` 1080×1080 · `social-story.png` 1080×1920 · `mock-signage.jpg` 1600×1000.

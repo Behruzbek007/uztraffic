@@ -1,7 +1,7 @@
 # OQIM AI TRANSPORT TIZIMI: ALGORITMLAR TAVSIFI VA ISHLASH PRINSIPLARI
 
 **Loyiha:** OQIM AI — Shahar Trafigini Sun'iy Intellekt Yordamida Boshqarish  
-**Guruh:** 4  
+**Muallif:** Behro'z Yuldoshev  
 **Maqsad:** Loyihada qo'llanilgan har bir algoritmning mohiyatini va tanlanish sababini to'liq yoritish
 
 ---
