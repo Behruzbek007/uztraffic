@@ -1,10 +1,30 @@
+# Python
 venv/
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Muhit va sirlar
+.env
+.env.*
+!.env.example
 
 # Mahalliy / vaqtinchalik
 .tmp/
+.DS_Store
+
+# AI yordamchi sozlamalari (uchinchi tomon "skill"lari, qayta tarqatilmaydi)
 .claude/
+.agent/
+.agents/
+skills-lock.json
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
 
 # Brand book: build.py qayta yaratadi
 brand/brandbook/pages/
@@ -16,7 +36,8 @@ brand/fonts/*.png
 brand/logo/wordmark-variants/_*.png
 
 # OSM ko'chalar: scripts/fetch_tashkent_osm.py yuklaydi, scripts/build_city_tiles.py kataklarga bo'ladi
-cache/osm_parts/
-cache/tashkent_drive.osm
-cache/*.json
+cache/
 frontend/public/city/
+
+# Simulyatsiya bazasi
+data/*.db
