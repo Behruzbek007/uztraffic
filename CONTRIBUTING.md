@@ -50,6 +50,10 @@ CI runs the same checks on Python 3.11, 3.12 and 3.13.
 Road data comes from OpenStreetMap and is licensed under the ODbL. If you add new map
 data, keep the attribution described in the README.
 
+## Security
+
+Please do not report vulnerabilities in public issues; follow [SECURITY.md](SECURITY.md).
+
 ## Code of Conduct
 
 This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). By participating
