@@ -43,7 +43,8 @@ def run_server():
         import uvicorn
         from src.api.main import app
         
-        print(f"   {Colors.CYAN}Dashboard:{Colors.RESET} http://localhost:8000")
+        print(f"   {Colors.CYAN}Landing:{Colors.RESET}     http://localhost:8000")
+        print(f"   {Colors.CYAN}Dashboard:{Colors.RESET}   http://localhost:8000/dashboard")
         print(f"   {Colors.CYAN}GPS Tracker:{Colors.RESET} http://localhost:8000/gps")
         print(f"   {Colors.CYAN}API Hujjat:{Colors.RESET} http://localhost:8000/docs\n")
         

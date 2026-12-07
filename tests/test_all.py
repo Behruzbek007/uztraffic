@@ -292,6 +292,23 @@ def test_api_mode_and_emergency():
     print("✅ API testi muvaffaqiyatli")
 
 
+def test_pages_single_ui():
+    """Sahifalar faqat React build'dan beriladi; build yo'q bo'lsa — yo'riqnoma (503)"""
+    from fastapi.testclient import TestClient
+    from src.api.main import FRONT_DIST, app
+
+    with TestClient(app) as client:
+        for path, page in [("/", "index.html"), ("/dashboard", "dashboard.html"),
+                           ("/dashboard/chorrahalar", "dashboard.html"), ("/gps", "gps.html")]:
+            res = client.get(path)
+            if (FRONT_DIST / page).exists():
+                assert res.status_code == 200, path
+            else:
+                assert res.status_code == 503 and "npm run build" in res.text, path
+
+    print("✅ Sahifalar testi muvaffaqiyatli")
+
+
 def run_all_tests():
     """Barcha testlarni ishga tushirish"""
     print("\n" + "="*50)
@@ -311,6 +328,7 @@ def run_all_tests():
         test_snapshot_schema,
         test_fair_comparison,
         test_api_mode_and_emergency,
+        test_pages_single_ui,
     ]
     
     passed = 0

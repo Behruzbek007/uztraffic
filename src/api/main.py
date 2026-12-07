@@ -15,15 +15,14 @@ from typing import Literal, Optional, Tuple
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.simulation.city_simulator import TICK_S, CitySimulator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-WEB_DIR = PROJECT_ROOT / "web"
-FRONT_DIST = PROJECT_ROOT / "frontend" / "dist"   # React landing (npm run build)
+FRONT_DIST = PROJECT_ROOT / "frontend" / "dist"   # yagona UI: React (cd frontend && npm run build)
 
 simulator: Optional[CitySimulator] = None
 connections: set[WebSocket] = set()
@@ -76,13 +75,8 @@ app.add_middleware(
 )
 app.add_middleware(GZipMiddleware, minimum_size=2048)
 
-if (WEB_DIR / "css").exists():
-    app.mount("/css", StaticFiles(directory=str(WEB_DIR / "css")), name="css")
-if (WEB_DIR / "js").exists():
-    app.mount("/js", StaticFiles(directory=str(WEB_DIR / "js")), name="js")
-if (WEB_DIR / "assets").exists():
-    app.mount("/assets", StaticFiles(directory=str(WEB_DIR / "assets")), name="assets")
-for _sub in ("_app", "photos", "brand", "dashboard"):   # /dashboard/... — React panel ma'lumotlari
+# React build'ning statik papkalari (_app — JS/CSS, city — ko'chalar kataklari)
+for _sub in ("_app", "photos", "brand", "city"):
     if (FRONT_DIST / _sub).exists():
         app.mount(f"/{_sub}", StaticFiles(directory=str(FRONT_DIST / _sub)), name=f"front-{_sub}")
 
@@ -112,33 +106,42 @@ class EmergencyRequest(BaseModel):
 # ──────────────────────────────────────────
 # Sahifalar
 # ──────────────────────────────────────────
-@app.get("/")
+_NOT_BUILT = """<!doctype html><meta charset="utf-8"><title>OQIM AI</title>
+<body style="font-family:system-ui;max-width:640px;margin:60px auto;line-height:1.6">
+<h1>OQIM AI API ishlayapti</h1>
+<p>Veb interfeys hali build qilinmagan. Uni bir marta yig'ing:</p>
+<pre>cd frontend
+npm ci
+npm run build</pre>
+<p>so'ng serverni qayta ishga tushiring. Yoki ishlab chiqish rejimi:
+<code>npm run dev</code> (http://localhost:5173).</p>
+<p>API hujjati: <a href="/docs">/docs</a></p></body>"""
+
+
+def _page(name: str):
+    page = FRONT_DIST / name
+    if page.exists():
+        return FileResponse(str(page))
+    return HTMLResponse(_NOT_BUILT, status_code=503)
+
+
+@app.get("/", include_in_schema=False)
 async def landing():
-    landing_file = FRONT_DIST / "index.html"
-    if not landing_file.exists():
-        landing_file = WEB_DIR / "index.html"
-    if landing_file.exists():
-        return FileResponse(str(landing_file))
-    return {"error": "Landing topilmadi", "expected_path": str(landing_file)}
+    return _page("index.html")
 
 
-@app.get("/dashboard")
-@app.get("/dashboard.html")
-async def dashboard_page():
-    index_file = FRONT_DIST / "dashboard.html"          # React panel (npm run build)
-    if not index_file.exists():
-        index_file = WEB_DIR / "dashboard.html"
-    if index_file.exists():
-        return FileResponse(str(index_file))
-    return {"error": "Dashboard topilmadi", "expected_path": str(index_file)}
+@app.get("/dashboard", include_in_schema=False)
+@app.get("/dashboard.html", include_in_schema=False)
+@app.get("/dashboard/{_section}", include_in_schema=False)
+async def dashboard_page(_section: str = ""):
+    # /dashboard/<bo'lim> — React router manzillari, hammasi bitta sahifa
+    return _page("dashboard.html")
 
 
-@app.get("/gps")
+@app.get("/gps", include_in_schema=False)
 async def gps_page():
-    gps_file = WEB_DIR / "gps.html"
-    if gps_file.exists():
-        return FileResponse(str(gps_file))
-    return {"error": "GPS sahifasi topilmadi"}
+    # Telefon brauzeridan GPS yuborish sahifasi (frontend/public/gps.html)
+    return _page("gps.html")
 
 
 # ──────────────────────────────────────────

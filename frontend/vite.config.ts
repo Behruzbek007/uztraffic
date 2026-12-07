@@ -3,13 +3,14 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-/* Dev serverda /dashboard va /dashboard/<sahifa> → dashboard.html (prod’da buni FastAPI qiladi) */
+/* Dev serverda /dashboard, /dashboard/<sahifa> → dashboard.html va /gps → gps.html (prod’da buni FastAPI qiladi) */
 const dashboardRoute = (): Plugin => ({
   name: 'oqim-dashboard-route',
   configureServer(server) {
     server.middlewares.use((req, _res, next) => {
       const m = req.url?.match(/^\/dashboard(?:\/[a-z-]+)?\/?(\?.*)?$/)
       if (m) req.url = `/dashboard.html${m[1] ?? ''}`
+      else if (req.url?.match(/^\/gps\/?(\?.*)?$/)) req.url = '/gps.html' // public/gps.html
       next()
     })
   },
