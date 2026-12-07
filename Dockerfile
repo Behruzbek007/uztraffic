@@ -21,7 +21,7 @@ RUN npm run build
 
 # 3) Server (osmnx va test kutubxonalarisiz)
 FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=Asia/Tashkent
 WORKDIR /app
 COPY requirements.txt .
 RUN grep -vE '^(osmnx|pytest|pytest-asyncio|httpx)\b' requirements.txt > requirements-server.txt \
