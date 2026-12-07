@@ -3,7 +3,7 @@ import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransf
 
 /* Ekranga chiqqanda 0 dan qiymatgacha sanaydi (bir marta). Ming bo‘yicha bo‘sh joy: 770 000.
    Matnni Motion qiymati yangilaydi — React qayta render qilinmaydi. */
-const fmt = (v: number) => Math.round(v).toLocaleString('ru-RU').replace(/ |,/g, ' ')
+const fmt = (v: number) => Math.round(v).toLocaleString('ru-RU').replace(/\u00a0|,/g, ' ')
 
 export function CountUp({ to, suffix = '', duration = 1.6 }: { to: number; suffix?: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null)
