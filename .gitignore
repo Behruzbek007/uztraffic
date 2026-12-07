@@ -41,3 +41,10 @@ frontend/public/city/
 
 # Simulyatsiya bazasi
 data/*.db
+
+# Kurs uchun ichki hujjatlar (lokal saqlanadi)
+Guruh4_Nazariy_Qism.docx
+loyiha.txt
+Oqim_AI_Hujjat.html
+Oqim_AI_ToLiq_Hujjat.html
+*.docx
