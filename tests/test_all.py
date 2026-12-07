@@ -291,6 +291,68 @@ def test_api_mode_and_emergency():
 
     print("✅ API testi muvaffaqiyatli")
 
+def test_api_vehicle_update_and_clusters():
+    """REST: GPS vehicle updates, validation and traffic clusters."""
+    from fastapi.testclient import TestClient
+    from src.api.main import app
+
+    with TestClient(app) as client:
+        payload = {
+            "vehicle_id": "GPS-TEST-001",
+            "latitude": 41.3206,
+            "longitude": 69.2647,
+            "speed": 35,
+            "heading": 90,
+        }
+
+        # A valid GPS position must update the vehicle state.
+        response = client.post("/api/vehicles/update", json=payload)
+        assert response.status_code == 200
+        assert response.json() == {
+            "status": "updated",
+            "vehicle_id": "GPS-TEST-001",
+        }
+
+        state = client.get("/api/state").json()
+        vehicle = next(
+            (v for v in state["vehicles"] if v["id"] == "GPS-TEST-001"),
+            None,
+        )
+        assert vehicle is not None
+        assert vehicle["lat"] == payload["latitude"]
+        assert vehicle["lng"] == payload["longitude"]
+
+        # Missing required fields must return 422.
+        missing_speed = {k: v for k, v in payload.items() if k != "speed"}
+        assert client.post(
+            "/api/vehicles/update", json=missing_speed
+        ).status_code == 422
+
+        # Invalid latitude, longitude and speed must return 422.
+        invalid_payloads = [
+            {**payload, "latitude": 999},
+            {**payload, "longitude": 999},
+            {**payload, "speed": -1},
+        ]
+        for invalid_payload in invalid_payloads:
+            assert client.post(
+                "/api/vehicles/update", json=invalid_payload
+            ).status_code == 422
+
+        # Traffic clusters must follow the documented response shape.
+        response = client.get("/api/traffic/clusters")
+        assert response.status_code == 200
+        clusters = response.json()
+        assert set(clusters) == {"clusters"}
+        assert isinstance(clusters["clusters"], list)
+
+        for cluster in clusters["clusters"]:
+            assert {
+                "id", "lat", "lng", "radius", "count", "level"
+            } <= set(cluster)
+            assert cluster["level"] in {"heavy", "moderate", "light"}
+
+    print("✅ GPS va trafik klasterlari API testi muvaffaqiyatli")
 
 def test_pages_single_ui():
     """Sahifalar faqat React build'dan beriladi; build yo'q bo'lsa — yo'riqnoma (503)"""
@@ -328,6 +390,7 @@ def run_all_tests():
         test_snapshot_schema,
         test_fair_comparison,
         test_api_mode_and_emergency,
+        test_api_vehicle_update_and_clusters,
         test_pages_single_ui,
     ]
     
@@ -352,3 +415,4 @@ def run_all_tests():
 if __name__ == "__main__":
     success = run_all_tests()
     sys.exit(0 if success else 1)
+print("GPS vehicle update and traffic clusters API test passed")
