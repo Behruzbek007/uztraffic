@@ -11,7 +11,7 @@ RUN mkdir -p frontend/public \
  && python scripts/build_city_tiles.py --graphml data/city_roads.graphml
 
 # 2) React build
-FROM node:20-slim AS web
+FROM node:26-slim AS web
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
