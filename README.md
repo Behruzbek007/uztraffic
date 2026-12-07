@@ -8,6 +8,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 
+**Live demo: [oqim.numbo.uz](https://oqim.numbo.uz)** · [Dashboard](https://oqim.numbo.uz/dashboard) · [API docs](https://oqim.numbo.uz/docs)
+
 [English](#oqim-ai) · [O'zbekcha](#ozbekcha)
 
 </div>
@@ -241,6 +243,8 @@ OpenStreetMap-derived data is under the ODbL (see above).
 prototipi. Deep Q-Network (DQN) Toshkent markazidagi chorrahalarda yashil fazani tanlaydi;
 yo'l grafigi OpenStreetMap'dan olingan, mashinalar simulyatsiya qilinadi, natija veb
 panelda real vaqtda ko'rinadi.
+
+Jonli demo: **[oqim.numbo.uz](https://oqim.numbo.uz)**
 
 > **Holat:** tadqiqot prototipi. Barcha trafik simulyatsiya; real yo'llardagi samaradorlik
 > haqida da'vo qilinmaydi.
