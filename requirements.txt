@@ -23,7 +23,7 @@ sqlalchemy>=2.0.0
 aiosqlite>=0.19.0
 
 # MQTT for IoT
-paho-mqtt>=1.6.0
+paho-mqtt>=2.2.0
 
 # Async
 asyncio-mqtt>=0.16.0
