@@ -4,6 +4,8 @@ import { CtaPill, HoverLinks, MenuButton, MenuSheet, useNavScroll } from './shar
 import { Logo } from './Logo'
 import { springSoft } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n/context'
+import { LangSwitch } from '@/i18n/LangSwitch'
 
 /* Orol morfi: Dynamic Island kabi ozgina “tirik” (bounce 0.14) — kapsula joyiga tushib, nafas oladi.
    Shaffoflik esa tezroq va bouncesiz: shakl hali yig‘ilayotganda sirt allaqachon paydo bo‘ladi. */
@@ -22,6 +24,7 @@ const enter = (i: number) => ({
    shisha kapsulaga “yig‘iladi”. Faqat transform/opacity animatsiya qilinadi: kenglik — Motion layout,
    sirt (fon, soya, burchak) — alohida qatlam, blur esa faqat harakat tugagach yoqiladi. */
 export function Nav() {
+  const t = useT()
   const { past } = useNavScroll(0.12)
   const [open, setOpen] = useState(false)
   const [moving, setMoving] = useState(false)
@@ -56,7 +59,7 @@ export function Nav() {
             )}
           />
 
-          <motion.a layout="position" {...enter(0)} href="#" aria-label="OQIM bosh sahifa" className="flex h-10 items-center">
+          <motion.a layout="position" {...enter(0)} href="#" aria-label={t.nav.home} className="flex h-10 items-center">
             <Logo compact={compact} />
           </motion.a>
 
@@ -65,6 +68,7 @@ export function Nav() {
           </motion.div>
 
           <motion.div layout="position" {...enter(2)} className="flex items-center gap-1">
+            <LangSwitch tone={dark ? 'dark' : 'light'} />
             <CtaPill tone={dark ? 'ink' : 'dark'} className="hidden sm:inline-flex" />
             <MenuButton open={open} onClick={() => setOpen((v) => !v)} className="md:hidden" />
           </motion.div>

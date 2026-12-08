@@ -8,6 +8,7 @@ import { MapSettingsMenu } from './MapSettingsMenu'
 import { resolveStyle, type MapSettings } from './mapSettings'
 import { BY_SEVERITY, COUNTS, LEVEL, SPOTS, type Level } from './sample'
 import { LevelChip, ModeToggle, SampleBadge, SignalPhase } from './ui'
+import { useT } from '@/i18n/context'
 
 // maplibre og‘ir (~800 KB) — faqat xarita sahifasi ochilganda yuklanadi
 const LiveMap = lazy(() => import('./LiveMap').then((m) => ({ default: m.LiveMap })))
@@ -55,6 +56,7 @@ type Props = {
 export function XaritaView({ selected, onSelect, settings, onSettings, layout, tone }: Props) {
   const full = layout === 'full'
   const t = T[tone]
+  const tr = useT() // t — panel ranglari, tr — matnlar
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<Level | 'all'>('all')
   const [open, setOpen] = useState(true)
@@ -129,7 +131,7 @@ export function XaritaView({ selected, onSelect, settings, onSettings, layout, t
     : 'bg-white/95 shadow-[0_16px_48px_-20px_rgb(12_11_10/0.45)] ring-1 ring-black/5'
 
   const collapse = (
-    <button onClick={() => setOpen(false)} aria-label="Panelni yashirish" title="Yashirish" className={cn('grid size-9 shrink-0 place-items-center rounded-full transition-colors', t.icon)}>
+    <button onClick={() => setOpen(false)} aria-label={tr.map.panelHide} title={tr.map.hide} className={cn('grid size-9 shrink-0 place-items-center rounded-full transition-colors', t.icon)}>
       <Icon icon="tabler:chevron-down" className="size-5" />
     </button>
   )
@@ -161,7 +163,7 @@ export function XaritaView({ selected, onSelect, settings, onSettings, layout, t
                   <motion.div key="detail" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} transition={swap} className="flex flex-1 flex-col p-4">
                     <div className="flex items-center justify-between">
                       <button onClick={() => onSelect(null)} className={cn('-ml-1 flex h-8 items-center gap-1 rounded-full pl-1 pr-3 text-[13px] font-medium', t.icon)}>
-                        <Icon icon="tabler:chevron-left" className="size-4" /> Chorrahalar
+                        <Icon icon="tabler:chevron-left" className="size-4" /> {tr.map.intersections}
                       </button>
                       {collapse}
                     </div>
@@ -169,15 +171,15 @@ export function XaritaView({ selected, onSelect, settings, onSettings, layout, t
                     <h2 className="mt-0.5 font-display text-[22px] font-bold leading-tight tracking-[-0.025em]">{spot.name}</h2>
                     <LevelChip level={spot.level} tone={tone} className="mt-3 self-start" />
                     <div className={cn('mt-6 rounded-2xl p-4', t.sub)}>
-                      <p className={cn('mb-3 text-[12px] font-medium uppercase tracking-[0.06em]', t.muted)}>Svetofor fazasi</p>
+                      <p className={cn('mb-3 text-[12px] font-medium uppercase tracking-[0.06em]', t.muted)}>{tr.map.signalPhase}</p>
                       <SignalPhase spot={spot} tone={tone} />
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-3">
-                      <Stat label="Umumiy navbat" value={spot.ns + spot.ew} className={t.sub} muted={t.muted} />
-                      <Stat label="Yashil tugashiga" value={`${spot.left} s`} className={t.sub} muted={t.muted} />
+                      <Stat label={tr.map.totalQueue} value={spot.ns + spot.ew} className={t.sub} muted={t.muted} />
+                      <Stat label={tr.map.greenEnds} value={`${spot.left} s`} className={t.sub} muted={t.muted} />
                     </div>
                     <button className={cn('mt-auto flex h-11 items-center justify-center gap-2 rounded-full text-[13.5px] font-medium', t.cta)}>
-                      <Icon icon="tabler:ambulance" className="size-4" /> Yashil to‘lqin berish
+                      <Icon icon="tabler:ambulance" className="size-4" /> {tr.map.greenWave}
                     </button>
                   </motion.div>
                 ) : (
@@ -189,7 +191,7 @@ export function XaritaView({ selected, onSelect, settings, onSettings, layout, t
                           <input
                             value={q}
                             onChange={(e) => setQ(e.target.value)}
-                            placeholder="Chorraha qidirish"
+                            placeholder={tr.map.search}
                             className={cn('min-w-0 flex-1 bg-transparent outline-none', tone === 'dark' ? 'placeholder:text-krem/45' : 'placeholder:text-ash')}
                           />
                         </label>
@@ -198,7 +200,7 @@ export function XaritaView({ selected, onSelect, settings, onSettings, layout, t
                       <div className="mt-3 flex gap-1.5">
                         {(['all', 'tirband', 'ortacha', 'erkin'] as const).map((f) => (
                           <button key={f} onClick={() => setFilter(f)} className={cn('h-7 rounded-full px-2.5 text-[12px] font-medium transition-colors', filter === f ? t.chipOn : t.chipOff)}>
-                            {f === 'all' ? `Hammasi ${SPOTS.length}` : `${LEVEL[f].label} ${COUNTS[f]}`}
+                            {f === 'all' ? tr.map.all(SPOTS.length) : `${tr.level[f]} ${COUNTS[f]}`}
                           </button>
                         ))}
                       </div>
@@ -216,14 +218,14 @@ export function XaritaView({ selected, onSelect, settings, onSettings, layout, t
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-[13.5px] font-medium">{s.name}</span>
                               <span className={cn('block text-[12px]', t.muted)}>
-                                {s.id} · navbat {s.ns + s.ew}
+                                {tr.map.queue(s.id, s.ns + s.ew)}
                               </span>
                             </span>
                             <Icon icon="tabler:chevron-right" className={cn('size-4 opacity-60', t.muted)} />
                           </button>
                         </li>
                       ))}
-                      {list.length === 0 && <li className={cn('px-3 py-6 text-center text-[13px]', t.muted)}>Hech narsa topilmadi</li>}
+                      {list.length === 0 && <li className={cn('px-3 py-6 text-center text-[13px]', t.muted)}>{tr.map.nothing}</li>}
                     </ul>
                   </motion.div>
                 )}
@@ -239,16 +241,16 @@ export function XaritaView({ selected, onSelect, settings, onSettings, layout, t
                 onLayoutAnimationComplete={() => setMoving(false)}
                 style={{ borderRadius: 999 }}
                 onClick={() => setOpen(true)}
-                aria-label="Chorrahalar panelini ochish"
+                aria-label={tr.map.panelOpen}
                 className={cn('pointer-events-auto flex h-12 items-center gap-3 pl-4 pr-2 text-[13.5px] font-medium', surface)}
               >
                 <motion.span layout="position" className="flex items-center gap-3">
                   <Icon icon="tabler:list" className="size-[18px] opacity-70" />
-                  Chorrahalar
+                  {tr.map.intersections}
                   <span className={t.muted}>{SPOTS.length}</span>
                   <span className="inline-flex items-center gap-1.5 text-[12.5px]" style={{ color: tone === 'dark' ? LEVEL.tirband.color : LEVEL.tirband.text }}>
                     <span className="size-1.5 rounded-full" style={{ background: LEVEL.tirband.color }} />
-                    {COUNTS.tirband} tirband
+                    {tr.map.congested(COUNTS.tirband)}
                   </span>
                   <span className={cn('grid size-8 place-items-center rounded-full', t.cta)}>
                     <Icon icon="tabler:chevron-up" className="size-4" />

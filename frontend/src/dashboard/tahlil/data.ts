@@ -7,9 +7,10 @@ import { waitOf } from '../chorrahalar/shared'
 let seed = 20261101
 const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648)
 
+// nomi tilga bog‘liq — i18n’dagi mode.ai / mode.fixed
 export const SERIES = {
-  ai: { label: 'AI', light: '#d9714a', dark: '#d9714a' },
-  fixed: { label: 'Fiks taymer', light: '#2a78d6', dark: '#3987e5' },
+  ai: { light: '#d9714a', dark: '#d9714a' },
+  fixed: { light: '#2a78d6', dark: '#3987e5' },
 } as const
 
 /* 24 soat: o‘rtacha kutish (s). Ertalab 8–9 va kechqurun 18–19 da cho‘qqi */

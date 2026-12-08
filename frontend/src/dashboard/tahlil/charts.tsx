@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { useTone } from '../chorrahalar/shared'
+import { useT } from '@/i18n/context'
 
 /* Kichik SVG grafiklar (kutubxonasiz). Qoidalar: bitta o‘q, ingichka 2 px chiziq, sust to‘r,
    ≥2 seriyada legenda + oxirida to‘g‘ridan-to‘g‘ri yorliq, matn — seriya rangida emas, matn rangida.
@@ -68,6 +69,7 @@ type LineProps = {
 
 export function LineChart({ rows, x, series, xLabel, unit, height = 220, yMin = 0 }: LineProps) {
   const t = useTone()
+  const tr = useT()
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
   const pad = { l: 36, r: series.length > 1 ? 74 : 12, t: 10, b: 24 }
@@ -99,7 +101,7 @@ export function LineChart({ rows, x, series, xLabel, unit, height = 220, yMin = 
         }}
         onPointerLeave={() => setHover(null)}
         role="img"
-        aria-label={`${series.map((s) => s.label).join(' va ')} — ${unit}`}
+        aria-label={`${series.map((s) => s.label).join(tr.analytics.and)} — ${unit}`}
       >
         {ticks.map((v) => (
           <g key={v}>
@@ -163,6 +165,7 @@ export function DivergingBars({
   unit: string
 }) {
   const t = useTone()
+  const tr = useT()
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
   const label = Math.min(220, width * 0.38)
@@ -178,13 +181,13 @@ export function DivergingBars({
 
   return (
     <div ref={ref} className="relative">
-      <svg width={width} height={height} role="img" aria-label={`Chorrahalar bo‘yicha farq, ${unit}`}>
+      <svg width={width} height={height} role="img" aria-label={tr.analytics.diffAria(unit)}>
         <line x1={zero} x2={zero} y1={0} y2={height - 18} stroke={muted} strokeOpacity="0.5" />
         <text x={zero - 6} y={height - 4} textAnchor="end" fontSize="11" fill={muted}>
-          ← {neg.label} tezroq
+          ← {tr.analytics.faster(neg.label)}
         </text>
         <text x={zero + 6} y={height - 4} fontSize="11" fill={muted}>
-          {pos.label} tezroq →
+          {tr.analytics.faster(pos.label)} →
         </text>
         {rows.map((r, i) => {
           const y = i * row + 4

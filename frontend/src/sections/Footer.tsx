@@ -2,25 +2,27 @@ import { motion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react'
 import { Icon } from '@iconify/react'
 import { PillButton } from '@/components/PillButton'
+import { useT } from '@/i18n/context'
 
+// sarlavha va yorliqlar — i18n’dagi footer.* kalitlari
 const COLUMNS = [
   {
-    title: 'Sahifa',
+    title: 'pageTitle',
     links: [
-      { href: '#imkoniyatlar', label: 'Imkoniyatlar' },
-      { href: '#loyiha', label: 'Loyiha haqida' },
-      { href: '#qanday', label: 'Qanday ishlaydi' },
+      { href: '#imkoniyatlar', label: 'features' },
+      { href: '#loyiha', label: 'about' },
+      { href: '#qanday', label: 'how' },
     ],
   },
   {
-    title: 'Mahsulot',
+    title: 'productTitle',
     links: [
-      { href: '/dashboard', label: 'Jonli xarita' },
-      { href: '/gps', label: 'GPS kuzatuv' },
-      { href: '/docs', label: 'API hujjatlari' },
+      { href: '/dashboard', label: 'liveMap' },
+      { href: '/gps', label: 'gps' },
+      { href: '/docs', label: 'docs' },
     ],
   },
-]
+] as const
 
 /* Logo so‘z belgisi CSS niqob sifatida — istalgan rangga bo‘yaladi */
 const wordmark = {
@@ -31,6 +33,7 @@ const wordmark = {
 } as const
 
 export function Footer() {
+  const t = useT()
   // ulkan yozuv footer ko‘rinishiga kirgan sari pastdan ko‘tariladi
   const big = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: big, offset: ['start end', 'end end'] })
@@ -43,21 +46,21 @@ export function Footer() {
           <div className="col-span-2 md:col-span-1">
             <img src="/brand/oqim-horizontal.svg" alt="OQIM" className="-ml-2 h-12 w-auto" />
             <p className="mt-5 max-w-[360px] font-display text-[22px] font-bold leading-snug tracking-[-0.025em]">
-              Toshkent tirbandliksiz. <span className="text-ash">Har chorrahada aqlli qaror.</span>
+              {t.footer.tagline} <span className="text-ash">{t.footer.taglineMuted}</span>
             </p>
             <PillButton href="/dashboard" variant="dark" className="mt-7">
-              Jonli xaritani ochish
+              {t.footer.openMap}
             </PillButton>
           </div>
 
           {COLUMNS.map((c) => (
-            <nav key={c.title} aria-label={c.title}>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ash">{c.title}</p>
+            <nav key={c.title} aria-label={t.footer[c.title]}>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ash">{t.footer[c.title]}</p>
               <ul className="mt-5 space-y-3.5">
                 {c.links.map((l) => (
                   <li key={l.href}>
                     <a href={l.href} className="group inline-flex items-center gap-1.5 text-[16px] font-medium text-ink/80 transition-colors hover:text-ink">
-                      {l.label}
+                      {t.footer[l.label]}
                       <Icon
                         icon="tabler:arrow-up-right"
                         className="size-4 -translate-x-1 opacity-0 transition-[translate,opacity] duration-300 ease-out-soft group-hover:translate-x-0 group-hover:opacity-100"
@@ -74,10 +77,10 @@ export function Footer() {
           <p>© 2026 OQIM</p>
           <p className="flex items-center gap-1.5">
             <Icon icon="tabler:map-pin" className="size-4 text-orik-deep" />
-            Toshkent, O‘zbekiston
+            {t.footer.place}
           </p>
           <a href="#" className="group inline-flex items-center gap-1.5 font-medium text-ink/80 transition-colors hover:text-ink">
-            Tepaga
+            {t.footer.top}
             <span className="grid size-8 place-items-center rounded-full border border-ink/15 transition-transform duration-300 ease-out-soft group-hover:-translate-y-0.5">
               <Icon icon="tabler:arrow-up" className="size-4" />
             </span>

@@ -6,11 +6,13 @@ import { cn } from '@/lib/utils'
 import { BY_SEVERITY, LEVEL, type Spot } from '../xarita/sample'
 import { LevelChip } from '../xarita/ui'
 import { history, Junction, Sparkline, useTone, waitOf } from './shared'
+import { useT } from '@/i18n/context'
 
 /* Chorrahalar — boshqaruv ko‘rinishi: chapda ro‘yxat, o‘ngda tanlangan chorrahaning “operator ekrani” —
    katta sxema, 60 s’lik faza tsikli, tarix va boshqaruv tugmalari. Bitta chorraha bilan chuqur ishlash uchun. */
 export function ChorrahaControl() {
   const t = useTone()
+  const tr = useT()
   const [id, setId] = useState(BY_SEVERITY[0].id)
   const spot = BY_SEVERITY.find((s) => s.id === id)!
   const pick = (next: string) => {
@@ -21,8 +23,8 @@ export function ChorrahaControl() {
 
   return (
     <div className="grid min-h-[60svh] gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
-      <nav aria-label="Chorrahalar" className={cn('h-fit rounded-[24px] p-2 lg:sticky lg:top-3', t.card)}>
-        <p className={cn('px-3 pb-1 pt-2 text-[11.5px] font-medium uppercase tracking-[0.06em]', t.muted)}>Og‘irlik bo‘yicha</p>
+      <nav aria-label={tr.control.list} className={cn('h-fit rounded-[24px] p-2 lg:sticky lg:top-3', t.card)}>
+        <p className={cn('px-3 pb-1 pt-2 text-[11.5px] font-medium uppercase tracking-[0.06em]', t.muted)}>{tr.control.bySeverity}</p>
         <ul>
           {BY_SEVERITY.map((s) => {
             const on = s.id === id
@@ -34,7 +36,7 @@ export function ChorrahaControl() {
                   <span className="relative min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] font-medium">{s.name}</span>
                     <span className={cn('block text-[12px]', t.muted)}>
-                      {s.id} · navbat {s.ns + s.ew}
+                      {tr.map.queue(s.id, s.ns + s.ew)}
                     </span>
                   </span>
                 </button>
@@ -62,10 +64,10 @@ export function ChorrahaControl() {
               </div>
               <div className="flex gap-2">
                 <button className={cn('inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-medium', t.chipOff)}>
-                  <Icon icon="tabler:hand-stop" className="size-4" /> Qo‘lda boshqarish
+                  <Icon icon="tabler:hand-stop" className="size-4" /> {tr.control.manual}
                 </button>
                 <button className={cn('inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-medium', t.chipOn)}>
-                  <Icon icon="tabler:ambulance" className="size-4" /> Yashil to‘lqin
+                  <Icon icon="tabler:ambulance" className="size-4" /> {tr.control.greenWave}
                 </button>
               </div>
             </div>
@@ -78,9 +80,9 @@ export function ChorrahaControl() {
                 <Cycle spot={spot} />
                 <div className="grid grid-cols-3 gap-3">
                   {[
-                    ['Sh–J navbat', spot.ns],
-                    ['G‘–Sh navbat', spot.ew],
-                    ['O‘rt. kutish', `${waitOf(spot)} s`],
+                    [tr.control.nsQueue, spot.ns],
+                    [tr.control.ewQueue, spot.ew],
+                    [tr.control.avgWait, `${waitOf(spot)} s`],
                   ].map(([k, v]) => (
                     <div key={k as string} className={cn('rounded-2xl p-3.5', t.sub)}>
                       <p className={cn('text-[12px]', t.muted)}>{k}</p>
@@ -94,8 +96,8 @@ export function ChorrahaControl() {
 
           <div className={cn('rounded-[24px] p-5', t.card)}>
             <div className="flex items-baseline justify-between">
-              <h3 className="text-[14px] font-semibold">Navbat — oxirgi 2 soat</h3>
-              <span className={cn('text-[12px]', t.muted)}>har 5 daqiqa · namunaviy</span>
+              <h3 className="text-[14px] font-semibold">{tr.control.queueHistory}</h3>
+              <span className={cn('text-[12px]', t.muted)}>{tr.control.historyNote}</span>
             </div>
             <Sparkline data={history(spot, 36)} color={LEVEL[spot.level].color} height={90} className="mt-4 h-28" />
           </div>
@@ -108,11 +110,12 @@ export function ChorrahaControl() {
 /* 60 s’lik tsikl: Sh–J yashil · sariq · qizil, keyin G‘–Sh; hozirgi payt — ko‘rsatkich */
 function Cycle({ spot }: { spot: Spot }) {
   const t = useTone()
+  const tr = useT()
   const seg = [
-    { w: 25, c: 'bg-signal-green', label: 'Sh–J' },
+    { w: 25, c: 'bg-signal-green', label: tr.control.nsShort },
     { w: 3, c: 'bg-signal-amber', label: '' },
     { w: 2, c: 'bg-signal-red', label: '' },
-    { w: 25, c: 'bg-signal-green', label: 'G‘–Sh' },
+    { w: 25, c: 'bg-signal-green', label: tr.control.ewShort },
     { w: 3, c: 'bg-signal-amber', label: '' },
     { w: 2, c: 'bg-signal-red', label: '' },
   ]
@@ -120,9 +123,9 @@ function Cycle({ spot }: { spot: Spot }) {
   return (
     <div>
       <div className="flex items-baseline justify-between text-[12.5px]">
-        <span className="font-semibold">Faza tsikli · 60 s</span>
+        <span className="font-semibold">{tr.control.cycle}</span>
         <span className={t.muted}>
-          hozir yashil: {spot.green === 'NS' ? 'shimol–janub' : 'g‘arb–sharq'}, {spot.left} s qoldi
+          {tr.control.nowGreen(spot.green === 'NS', spot.left)}
         </span>
       </div>
       <div className="relative mt-3">
@@ -134,8 +137,8 @@ function Cycle({ spot }: { spot: Spot }) {
         <span className={cn('absolute -top-1 h-5 w-[3px] -translate-x-1/2 rounded-full', t.dark ? 'bg-krem' : 'bg-ink')} style={{ left: `${now * 100}%` }} />
       </div>
       <div className={cn('mt-1.5 flex text-[11.5px]', t.muted)}>
-        <span style={{ width: '50%' }}>Shimol–janub</span>
-        <span>G‘arb–sharq</span>
+        <span style={{ width: '50%' }}>{tr.control.nsLong}</span>
+        <span>{tr.control.ewLong}</span>
       </div>
     </div>
   )

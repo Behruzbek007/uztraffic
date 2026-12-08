@@ -16,10 +16,11 @@ export type Spot = {
   left: number // yashil tugashiga, s
 }
 
-export const LEVEL: Record<Level, { label: string; color: string; soft: string; text: string }> = {
-  erkin: { label: 'Erkin', color: '#4cc38a', soft: '#e3f4ea', text: '#1d6b45' },
-  ortacha: { label: 'O‘rtacha', color: '#f0a43a', soft: '#fbefd9', text: '#8a5a10' },
-  tirband: { label: 'Tirband', color: '#e5534b', soft: '#fbe3e1', text: '#9c2f28' },
+// nom (yorliq) tilga bog‘liq — i18n’dagi level[id]
+export const LEVEL: Record<Level, { color: string; soft: string; text: string }> = {
+  erkin: { color: '#4cc38a', soft: '#e3f4ea', text: '#1d6b45' },
+  ortacha: { color: '#f0a43a', soft: '#fbefd9', text: '#8a5a10' },
+  tirband: { color: '#e5534b', soft: '#fbe3e1', text: '#9c2f28' },
 }
 
 export const SPOTS: Spot[] = [

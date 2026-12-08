@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { PillButton } from '@/components/PillButton'
 import { springSoft } from '@/lib/motion'
+import { useT } from '@/i18n/context'
 
 /* Hero — chuqurlik: ulkan “TOSHKENT” so‘zi Chimyon cho‘qqilari ORTIDA turadi.
    Qatlamlar: osmon → foto → so‘z → fotodan kesilgan tog‘+shahar (hero-front.webp).
@@ -9,7 +10,6 @@ import { springSoft } from '@/lib/motion'
 const IMG_W = 2400
 const IMG_H = 1600
 const BASELINE = 290 // rasm koordinatasida harflar asosi (cho‘qqilar chizig‘i ~181–394)
-const WORD = 'Toshkent'
 const LETTERS_AT = 0.4 // birinchi harf chiqadigan payt, s
 const LETTER_GAP = 0.065
 
@@ -27,6 +27,8 @@ const rise = (delay: number, y = 16) => ({
 })
 
 export function Hero() {
+  const t = useT()
+  const WORD = t.hero.word
   const box = useRef<HTMLDivElement>(null)
   // birinchi kadrdanoq to‘g‘ri o‘lcham: harflar shu balandlikka qarab cho‘qqilar ortiga yashiriladi
   const [geo, setGeo] = useState(() => measure(innerWidth, Math.min(Math.max(innerHeight, 640), 960) * 0.78))
@@ -63,7 +65,7 @@ export function Hero() {
         >
           <img
             src="/photos/hero.webp"
-            alt="Toshkent shahri va qorli Chimyon tog‘lari"
+            alt={t.hero.alt}
             className={photo}
             style={{ maskImage: 'linear-gradient(to bottom, transparent 0%, #000 14%)', WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 14%)' }}
           />
@@ -86,7 +88,7 @@ export function Hero() {
                   </motion.span>
                 )
               })}
-              <span className="sr-only">{WORD} tirbandliksiz. Har chorrahada aqlli qaror.</span>
+              <span className="sr-only">{t.hero.srTitle}</span>
             </h1>
           </motion.div>
           <img src="/photos/hero-front.webp" alt="" aria-hidden decoding="async" className={`${photo} pointer-events-none`} />
@@ -99,18 +101,18 @@ export function Hero() {
           {...rise(1.35)}
           className="mt-[13svh] inline-flex h-9 items-center rounded-full bg-white/18 px-4 text-[13px] font-medium ring-1 ring-inset ring-white/35"
         >
-          Sun’iy intellekt boshqaradigan svetoforlar
+          {t.hero.badge}
         </motion.span>
 
         <motion.div {...rise(1.5, 24)} className="mt-auto mb-[8svh] flex flex-col items-center">
           <p className="font-display text-[clamp(28px,3.4vw,44px)] font-bold tracking-[-0.03em] [--accent-ink:#ffd2bd]">
-            <span className="accent">tirbandliksiz.</span> Har chorrahada aqlli qaror.
+            <span className="accent">{t.hero.accent}</span> {t.hero.rest}
           </p>
           <p className="mt-3 max-w-[520px] text-[15px] text-white/80 md:text-[16px]">
-            Svetofor endi soatga emas, ko‘chaga qaraydi.
+            {t.hero.sub}
           </p>
           <PillButton href="/dashboard" className="mt-7 min-w-[220px]">
-            Jonli xaritani ochish
+            {t.hero.cta}
           </PillButton>
         </motion.div>
       </div>

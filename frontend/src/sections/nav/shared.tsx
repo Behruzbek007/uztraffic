@@ -4,13 +4,15 @@ import { Icon } from '@iconify/react'
 import { lockScroll } from '@/lib/smoothScroll'
 import { spring, springSoft } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n/context'
 
+// matn — i18n/uz.ts dagi nav.links[key]
 export const LINKS = [
-  { href: '#imkoniyatlar', label: 'Imkoniyatlar' },
-  { href: '#loyiha', label: 'Loyiha haqida' },
-  { href: '#qanday', label: 'Qanday ishlaydi' },
-  { href: '#aloqa', label: 'Aloqa' },
-]
+  { href: '#imkoniyatlar', key: 'features' },
+  { href: '#loyiha', key: 'about' },
+  { href: '#qanday', key: 'how' },
+  { href: '#aloqa', key: 'contact' },
+] as const
 
 /* Scroll holati: `past` — sahifa ekran balandligining `threshold` qismidan pastga aylantirilgan.
    Gisterezis: qaytish chegarasi yarmida — chegara atrofida to‘xtaganda navbar miltillamaydi */
@@ -27,8 +29,9 @@ export function useNavScroll(threshold = 0.72) {
 /* Havolalar + ostida sirpanuvchi pill (layoutId). `tone` — fonga mos rang */
 export function HoverLinks({ id, tone, className }: { id: string; tone: 'light' | 'dark'; className?: string }) {
   const [hovered, setHovered] = useState<number | null>(null)
+  const t = useT()
   return (
-    <nav className={cn('flex items-center gap-1 font-medium', className)} aria-label="Asosiy menyu" onPointerLeave={() => setHovered(null)}>
+    <nav className={cn('flex items-center gap-1 font-medium', className)} aria-label={t.nav.main} onPointerLeave={() => setHovered(null)}>
       {LINKS.map((l, i) => (
         <a
           key={l.href}
@@ -48,7 +51,7 @@ export function HoverLinks({ id, tone, className }: { id: string; tone: 'light' 
               )}
             />
           )}
-          {l.label}
+          {t.nav.links[l.key]}
         </a>
       ))}
     </nav>
@@ -66,11 +69,12 @@ export function MenuIcon({ open, className }: { open: boolean; className?: strin
 }
 
 export function MenuButton({ open, onClick, className }: { open: boolean; onClick: () => void; className?: string }) {
+  const t = useT()
   return (
     <motion.button
       whileTap={{ scale: 0.92 }}
       transition={{ duration: 0.1 }}
-      aria-label={open ? 'Menyuni yopish' : 'Menyuni ochish'}
+      aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
       aria-expanded={open}
       onClick={onClick}
       className={cn('grid size-10 place-items-center rounded-full', className)}
@@ -82,6 +86,7 @@ export function MenuButton({ open, onClick, className }: { open: boolean; onClic
 
 /* To‘liq ekranli menyu: katta havolalar navbat bilan chiqadi, pastda aloqa */
 export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useT()
   useEffect(() => {
     lockScroll(open)
     if (!open) return
@@ -103,7 +108,7 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
           className="fixed inset-0 z-40 flex flex-col bg-white/90 px-6 pb-10 pt-28 text-ink backdrop-blur-2xl md:px-16"
           role="dialog"
           aria-modal="true"
-          aria-label="Menyu"
+          aria-label={t.nav.menu}
         >
           <nav className="flex flex-col">
             {LINKS.map((l, i) => (
@@ -117,7 +122,7 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 transition={{ ...springSoft, delay: 0.05 + i * 0.05 }}
                 className="group flex items-center justify-between border-b border-ink/8 py-4 font-display text-[clamp(34px,6vw,64px)] font-bold tracking-[-0.035em]"
               >
-                {l.label}
+                {t.nav.links[l.key]}
                 <Icon icon="tabler:arrow-up-right" className="size-8 -translate-x-2 opacity-0 transition-[translate,opacity] duration-300 group-hover:translate-x-0 group-hover:opacity-100 md:size-10" />
               </motion.a>
             ))}
@@ -128,9 +133,9 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
             transition={{ delay: 0.3 }}
             className="mt-auto flex flex-wrap items-center justify-between gap-4 text-[14px] text-ash"
           >
-            <span>OQIM · Toshkent uchun aqlli svetofor</span>
+            <span>{t.nav.tagline}</span>
             <a href="/dashboard" className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 font-medium text-krem">
-              Jonli xaritani ochish <Icon icon="tabler:arrow-right" className="size-4" />
+              {t.nav.openMap} <Icon icon="tabler:arrow-right" className="size-4" />
             </a>
           </motion.div>
         </motion.div>
@@ -140,6 +145,7 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
 }
 
 export function CtaPill({ tone, className }: { tone: 'light' | 'dark' | 'ink'; className?: string }) {
+  const t = useT()
   return (
     <motion.a
       href="/dashboard"
@@ -153,7 +159,7 @@ export function CtaPill({ tone, className }: { tone: 'light' | 'dark' | 'ink'; c
         className,
       )}
     >
-      Jonli xarita
+      {t.nav.liveMap}
       <Icon icon="tabler:arrow-right" className="size-3.5" />
     </motion.a>
   )

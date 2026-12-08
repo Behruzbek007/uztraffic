@@ -4,6 +4,7 @@ import { Icon } from '@iconify/react'
 import { spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { STYLE_OPTIONS, type MapSettings } from './mapSettings'
+import { useT } from '@/i18n/context'
 
 /* Xarita qatlamlari tugmasi + popover (Apple Maps’dagi “Map” menyusi kabi) */
 export function MapSettingsMenu({
@@ -16,6 +17,7 @@ export function MapSettingsMenu({
   tone?: 'light' | 'dark'
 }) {
   const dark = tone === 'dark'
+  const tr = useT()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
 
@@ -31,11 +33,13 @@ export function MapSettingsMenu({
     }
   }, [open])
 
+  // ichidagi `t` — pastda toggle elementi nomi bilan to‘qnashmasligi uchun tarjima `tr` deb olingan
+  const tg = tr.map.toggles
   const toggles: { key: 'labels' | 'lanes' | 'cars' | 'traffic'; label: string; hint?: string }[] = [
-    { key: 'labels', label: 'Ko‘cha nomlari' },
-    { key: 'lanes', label: 'Yo‘l bo‘laklari', hint: 'Yaqinlashtirganda asfalt va chiziqlar' },
-    { key: 'cars', label: 'Mashinalar', hint: 'Simulyatsiya, 15-zoomdan yaqinda' },
-    { key: 'traffic', label: 'Tirbandlik', hint: 'Uzoqda namunaviy, yaqinda mashinalar tezligi va soniga qarab' },
+    { key: 'labels', label: tg.labels.title },
+    { key: 'lanes', label: tg.lanes.title, hint: tg.lanes.hint },
+    { key: 'cars', label: tg.cars.title, hint: tg.cars.hint },
+    { key: 'traffic', label: tg.traffic.title, hint: tg.traffic.hint },
   ]
 
   return (
@@ -43,7 +47,7 @@ export function MapSettingsMenu({
       <button
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label="Xarita sozlamalari"
+        aria-label={tr.map.settings}
         className={cn(
           'grid size-9 place-items-center rounded-full ring-1 transition-colors',
           open ? (dark ? 'bg-krem text-ink ring-krem' : 'bg-ink text-krem ring-ink') : dark ? 'bg-white/8 text-krem/80 ring-white/10 hover:text-krem' : 'bg-white/90 text-ink/75 ring-black/5 hover:text-ink',
@@ -65,7 +69,7 @@ export function MapSettingsMenu({
               dark ? 'bg-ink-2 text-krem ring-white/10' : 'bg-white ring-black/5',
             )}
           >
-            <p className={cn('px-1 pb-2 text-[11.5px] font-medium uppercase tracking-[0.06em]', dark ? 'text-krem/55' : 'text-ash')}>Uslub</p>
+            <p className={cn('px-1 pb-2 text-[11.5px] font-medium uppercase tracking-[0.06em]', dark ? 'text-krem/55' : 'text-ash')}>{tr.map.style}</p>
             <div className="grid grid-cols-3 gap-1.5">
               {STYLE_OPTIONS.map((s) => (
                 <button
@@ -74,7 +78,7 @@ export function MapSettingsMenu({
                   className={cn('rounded-2xl p-1.5 text-[12px] font-medium transition-colors', settings.style === s.id ? cn(dark ? 'bg-white/8' : 'bg-mist', 'ring-2 ring-orik') : dark ? 'hover:bg-white/6' : 'hover:bg-mist')}
                 >
                   <span className="block h-11 rounded-xl ring-1 ring-black/5" style={{ background: s.swatch }} />
-                  <span className="mt-1.5 block">{s.label}</span>
+                  <span className="mt-1.5 block">{tr.map.styles[s.id]}</span>
                 </button>
               ))}
             </div>

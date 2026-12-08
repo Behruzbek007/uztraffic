@@ -4,16 +4,18 @@ import { Icon } from '@iconify/react'
 import { spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { pagePath } from './router'
+import { useI18n } from '@/i18n/context'
 
+// yorliqlar — i18n’dagi pages[id]; manzil (slug) tilga bog‘liq emas
 export const NAV = [
-  { id: 'xarita', icon: 'tabler:map-2', label: 'Jonli xarita' },
-  { id: 'chorrahalar', icon: 'tabler:traffic-lights', label: 'Chorrahalar' },
-  { id: 'tahlil', icon: 'tabler:chart-area-line', label: 'AI tahlil' },
-  { id: 'tez-yordam', icon: 'tabler:ambulance', label: 'Tez yordam' },
-  { id: 'hodisalar', icon: 'tabler:bell', label: 'Hodisalar' },
+  { id: 'xarita', icon: 'tabler:map-2' },
+  { id: 'chorrahalar', icon: 'tabler:traffic-lights' },
+  { id: 'tahlil', icon: 'tabler:chart-area-line' },
+  { id: 'tez-yordam', icon: 'tabler:ambulance' },
+  { id: 'hodisalar', icon: 'tabler:bell' },
 ] as const
 // sidebar pastida, asosiy bo‘limlardan alohida
-export const SETTINGS = { id: 'sozlamalar', icon: 'tabler:settings', label: 'Sozlamalar' } as const
+export const SETTINGS = { id: 'sozlamalar', icon: 'tabler:settings' } as const
 export const ALL_PAGES = [...NAV, SETTINGS]
 export type PageId = (typeof ALL_PAGES)[number]['id']
 
@@ -45,6 +47,7 @@ export function Sidebar({
   surface?: 'solid' | 'glass-light' | 'glass-dark' // to‘liq ekranli sahifada xarita ustida shisha bo‘ladi
 }) {
   const light = surface === 'glass-light'
+  const { lang, setLang, t } = useI18n()
   const [moving, setMoving] = useState(false) // kenglik o‘zgarayotganda blur o‘chadi
   const label = (text: string) => (
     <AnimatePresence initial={false}>
@@ -71,7 +74,7 @@ export function Sidebar({
       )}
     >
       <div className={cn('flex items-center', collapsed ? 'flex-col gap-3' : 'justify-between pl-2 pt-1')}>
-        <a href="/" className="flex items-center" aria-label="OQIM bosh sahifa">
+        <a href="/" className="flex items-center" aria-label={t.nav.home}>
           <img
             src={collapsed ? '/brand/favicon.svg' : light ? '/brand/oqim-horizontal.svg' : '/brand/oqim-horizontal-dark.svg'}
             alt="OQIM"
@@ -80,24 +83,39 @@ export function Sidebar({
         </a>
         <button
           onClick={onToggle}
-          aria-label={collapsed ? 'Panelni kengaytirish' : 'Panelni yig‘ish'}
+          aria-label={collapsed ? t.sidebar.expandAria : t.sidebar.collapseAria}
           aria-expanded={!collapsed}
-          title={`${collapsed ? 'Kengaytirish' : 'Yig‘ish'} ( [ )`}
+          title={`${collapsed ? t.sidebar.expand : t.sidebar.collapse} ( [ )`}
           className={cn('grid size-9 shrink-0 place-items-center rounded-full transition-colors', light ? 'text-ink/55 hover:bg-ink/5 hover:text-ink' : 'text-krem/60 hover:bg-white/8 hover:text-krem')}
         >
           <Icon icon={collapsed ? 'tabler:layout-sidebar-left-expand' : 'tabler:layout-sidebar-left-collapse'} className="size-5" />
         </button>
       </div>
 
-      <nav className="mt-8 flex flex-col gap-1" aria-label="Panel bo‘limlari">
+      <nav className="mt-8 flex flex-col gap-1" aria-label={t.sidebar.sections}>
         {NAV.map((n) => link(n))}
       </nav>
 
       <div className="mt-auto flex flex-col gap-1">
         {link(SETTINGS)}
+        {/* til: ikki holatli — bosilganda ikkinchi tilga o‘tadi; yorliq o‘tiladigan til nomi */}
+        <button
+          onClick={() => setLang(lang === 'uz' ? 'en' : 'uz')}
+          lang={lang === 'uz' ? 'en' : 'uz'}
+          aria-label={t.lang.switchAria}
+          className={cn(
+            'group relative flex h-10 items-center gap-3 rounded-full text-[13px] transition-colors',
+            light ? 'text-ink/55 hover:text-ink' : 'text-krem/55 hover:text-krem',
+            collapsed ? 'justify-center' : 'px-4',
+          )}
+        >
+          <Icon icon="tabler:language" className="size-4 shrink-0" />
+          {label(t.lang.switchTo)}
+          <Tip show={collapsed}>{t.lang.switchTo}</Tip>
+        </button>
         <a
           href="/"
-          aria-label={collapsed ? 'Bosh sahifa' : undefined}
+          aria-label={collapsed ? t.sidebar.home : undefined}
           className={cn(
             'group relative flex h-10 items-center gap-3 rounded-full text-[13px] transition-colors',
             light ? 'text-ink/55 hover:text-ink' : 'text-krem/55 hover:text-krem',
@@ -105,8 +123,8 @@ export function Sidebar({
           )}
         >
           <Icon icon="tabler:arrow-back-up" className="size-4 shrink-0" />
-          {label('Bosh sahifa')}
-          <Tip show={collapsed}>Bosh sahifa</Tip>
+          {label(t.sidebar.home)}
+          <Tip show={collapsed}>{t.sidebar.home}</Tip>
         </a>
       </div>
     </motion.aside>
@@ -126,7 +144,7 @@ export function Sidebar({
           onNavigate(n.id)
         }}
         aria-current={on ? 'page' : undefined}
-        aria-label={collapsed ? n.label : undefined}
+        aria-label={collapsed ? t.pages[n.id] : undefined}
         className={cn(
           'group relative flex h-11 items-center gap-3 rounded-full text-left text-[14px] font-medium transition-colors duration-200',
           collapsed ? 'justify-center px-0' : 'px-4',
@@ -134,8 +152,8 @@ export function Sidebar({
         )}
       >
         <Icon icon={n.icon} className="size-5 shrink-0" />
-        {label(n.label)}
-        <Tip show={collapsed}>{n.label}</Tip>
+        {label(t.pages[n.id])}
+        <Tip show={collapsed}>{t.pages[n.id]}</Tip>
       </a>
     )
   }
