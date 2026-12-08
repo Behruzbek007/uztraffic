@@ -3,6 +3,14 @@
 > Versiya to'rt joyda: shu fayl (to'liq yozuv), `CHANGELOG.md` (bitta qisqa qator), `CITATION.cff` (`version`)
 > va `src/api/main.py` (`FastAPI(version=…)`). Yangi yozuvdan oldin eng yuqori raqamni tekshiring.
 
+## v3.3.0 — 2026-12-08 — Inglizcha interfeys
+
+- Landing, dashboard va `/gps` ikki tilda: o'zbekcha (standart) va inglizcha. Bog'liqliksiz tiplangan lug'at
+  (`frontend/src/i18n/`), almashtirgich landing navbar, dashboard sidebar va Sozlamalar → Ko'rinish'da.
+- O'zbekcha matn o'zgarmagan: 6 sahifaning ko'rinadigan matni eski build bilan solishtirildi (faqat almashtirgich qo'shilgan).
+- Ataylab qamrovdan tashqarida: backend hodisa matnlari, `docs/`, `brand/`, xarita tayllaridagi ko'cha nomlari.
+- Yangi kelganlar uchun: xush kelibsiz bot, Discussions, `docs/workshop.md`; demo `main` ga push'da avtomatik deploy.
+
 ## v3.2.0 — 2026-12-08 — Qum va Grafit xarita uslublari, bog'liqliklar yangilandi
 
 - Jonli xarita: rang tokenlaridan quriladigan "Qum" (och) va "Grafit" (to'q) uslublari; 24-noyabrdagi ish
