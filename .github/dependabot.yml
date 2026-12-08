@@ -6,6 +6,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # requirements.txt faqat pastki chegaralar (>=): CI baribir eng yangisini o'rnatadi, chegarani
+    # har oy ko'tarish shovqin. PR faqat chegara yangi versiyaga mos kelmay qolganda ochiladi.
+    versioning-strategy: increase-if-necessary
     groups:
       pip:
         patterns: ["*"]
