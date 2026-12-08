@@ -258,7 +258,12 @@ function Card({ f, i, n, pos, active, onSelect }: CardProps) {
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(12_11_10/0.25)_0%,rgb(12_11_10/0)_22%,rgb(12_11_10/0)_45%,rgb(12_11_10/0.82)_100%)]" />
       <motion.div style={{ opacity: dim }} className="absolute inset-0 bg-ink" />
 
-      <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-ink">{f.chip}</span>
+      <div className="absolute left-5 top-5 flex gap-1.5">
+        <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-ink">{f.chip}</span>
+        {f.planned && (
+          <span className="rounded-full bg-orik-deep px-3 py-1 text-[11px] font-semibold text-white">{t.features.planned}</span>
+        )}
+      </div>
 
       <div className="absolute inset-x-0 bottom-0 flex items-end gap-4 p-6 text-white">
         <div className="min-w-0 flex-1">

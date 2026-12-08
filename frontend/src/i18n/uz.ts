@@ -53,6 +53,8 @@ export const uz = {
 
   features: {
     tag: 'Imkoniyatlar',
+    // hali ishlamaydigan, rejadagi imkoniyat belgisi (karta va statistikada)
+    planned: 'Rejada',
     titlePre: 'Oqimning ',
     titleAccent1: 'eng kuchli',
     titleAccent2: 'imkoniyatlari',
@@ -65,11 +67,11 @@ export const uz = {
     // tartib features.ts dagi FEATURE_IMGS bilan bir xil
     items: [
       { title: 'Aqlli svetofor', chip: 'DQN', text: 'Neyron tarmoq navbatni ko‘rib, yashil chiroq qancha yonishini o‘zi tanlaydi.', meta: ['3 kirish', '4 harakat'] as [string, string], alt: 'Tunda yashil yongan svetofor' },
-      { title: 'Chorraha tahlili', chip: 'Jonli', text: 'Har yo‘nalishdagi navbat va kutish vaqti har 2 soniyada yangilanadi.', meta: ['NS · EW', '2 s'] as [string, string], alt: 'Gavjum chorraha tepadan' },
+      { title: 'Chorraha tahlili', chip: 'Jonli', planned: true, text: 'Har yo‘nalishdagi navbat va kutish vaqti har 2 soniyada yangilanadi.', meta: ['NS · EW', '2 s'] as [string, string], alt: 'Gavjum chorraha tepadan' },
       { title: 'Tirbandlik zonalari', chip: 'DBSCAN', text: 'Zichlikka asoslangan klasterlash xaritada tirbandlik o‘choqlarini topadi.', meta: ['Klasterlar', 'Shovqin filtri'] as [string, string], alt: 'Tungi shahar yo‘llari tepadan' },
       { title: 'Yashil to‘lqin', chip: 'Tez yordam', text: 'Marshrutdagi svetoforlar mashina yetib kelishidan 30 soniya oldin yashilga o‘tadi.', meta: ['30 s oldin', 'Ustuvorlik'] as [string, string], alt: 'Chiroqlari yongan tez yordam mashinasi' },
       { title: 'GPS kuzatuv', chip: 'Mobil', text: 'Har qanday telefon brauzer orqali tizimga real mashina sifatida ulanadi.', meta: ['Brauzer', '1 s'] as [string, string], alt: 'Navigatsiya xaritasi ochiq telefon' },
-      { title: 'O‘zbekcha yordamchi', chip: 'NLP', text: 'Haydovchi oddiy tilda so‘raydi — tizim jonli xarita asosida javob beradi.', meta: ['Chat', 'O‘zbek tili'] as [string, string], alt: 'Toshkent City minoralari' },
+      { title: 'O‘zbekcha yordamchi', chip: 'NLP', planned: true, text: 'Haydovchi oddiy tilda so‘raydi — tizim jonli xarita asosida javob beradi.', meta: ['Chat', 'O‘zbek tili'] as [string, string], alt: 'Toshkent City minoralari' },
     ],
   },
 
@@ -96,7 +98,7 @@ export const uz = {
       { suffix: '', label: 'o‘qitish epizodi' },
       { suffix: ' ta', label: 'svetofor harakati' },
       { suffix: ' ta', label: 'AI modeli' },
-      { suffix: '', label: 'jonli monitoring' },
+      { suffix: '', label: 'jonli monitoring', planned: true },
     ],
   },
 

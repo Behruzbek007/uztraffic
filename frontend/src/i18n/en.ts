@@ -49,6 +49,7 @@ export const en: Dict = {
 
   features: {
     tag: 'Features',
+    planned: 'Coming soon',
     titlePre: 'Explore OQIM’s ',
     titleAccent1: 'most powerful',
     titleAccent2: 'features',
@@ -60,11 +61,11 @@ export const en: Dict = {
     more: (title: string) => `${title} — learn more`,
     items: [
       { title: 'Smart signals', chip: 'DQN', text: 'A neural network reads the queues and decides for itself how long the green light stays on.', meta: ['3 inputs', '4 actions'], alt: 'A green traffic light at night' },
-      { title: 'Intersection analytics', chip: 'Live', text: 'Queue length and waiting time in each direction refresh every 2 seconds.', meta: ['NS · EW', '2 s'], alt: 'A busy intersection from above' },
+      { title: 'Intersection analytics', chip: 'Live', planned: true, text: 'Queue length and waiting time in each direction refresh every 2 seconds.', meta: ['NS · EW', '2 s'], alt: 'A busy intersection from above' },
       { title: 'Congestion zones', chip: 'DBSCAN', text: 'Density-based clustering finds congestion hotspots on the map.', meta: ['Clusters', 'Noise filter'], alt: 'Night-time city roads from above' },
       { title: 'Green wave', chip: 'Ambulance', text: 'Signals along the route turn green 30 seconds before the vehicle arrives.', meta: ['30 s ahead', 'Priority'], alt: 'An ambulance with its lights on' },
       { title: 'GPS tracking', chip: 'Mobile', text: 'Any phone joins the system as a real vehicle through its browser.', meta: ['Browser', '1 s'], alt: 'A phone showing a navigation map' },
-      { title: 'Uzbek-language assistant', chip: 'NLP', text: 'Drivers ask in plain language — the system answers from the live map.', meta: ['Chat', 'Uzbek language'], alt: 'The Tashkent City towers' },
+      { title: 'Uzbek-language assistant', chip: 'NLP', planned: true, text: 'Drivers ask in plain language — the system answers from the live map.', meta: ['Chat', 'Uzbek language'], alt: 'The Tashkent City towers' },
     ],
   },
 
@@ -90,7 +91,7 @@ export const en: Dict = {
       { suffix: '', label: 'training episodes' },
       { suffix: '', label: 'signal actions' },
       { suffix: '', label: 'AI models' },
-      { suffix: '', label: 'live monitoring' },
+      { suffix: '', label: 'live monitoring', planned: true },
     ],
   },
 

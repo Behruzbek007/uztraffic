@@ -158,6 +158,11 @@ export function About() {
                 {s.to != null ? <CountUp to={s.to} suffix={t.about.stats[i].suffix} /> : s.text}
               </dt>
               <dd className="mt-2 text-[13px] text-ash">{t.about.stats[i].label}</dd>
+              {t.about.stats[i].planned && (
+                <dd className="mt-2 inline-block rounded-full bg-orik-deep/12 px-2.5 py-0.5 text-[11px] font-semibold text-orik-deep">
+                  {t.features.planned}
+                </dd>
+              )}
             </div>
           </div>
         ))}

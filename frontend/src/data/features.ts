@@ -5,6 +5,8 @@ export type Feature = {
   chip: string
   text: string
   meta: [string, string]
+  /** Hali ishlamaydi, rejada — kartada "Rejada" belgisi chiqadi (halollik: ishlamaydigan narsa tayyordek ko'rsatilmaydi) */
+  planned?: boolean
   img: string
   alt: string
 }
