@@ -11,7 +11,7 @@ scikit-learn>=1.3.0        # DBSCAN tirbandlik zonalari
 
 # Yo'l tarmog'i (Toshkent, OpenStreetMap)
 networkx>=3.0              # marshrut, eng qisqa yo'l
-osmnx>=2.0                 # faqat data/roads.json ni qayta yaratish uchun
+osmnx>=2.2.0                 # faqat data/roads.json ni qayta yaratish uchun
 
 # API Server
 fastapi>=0.100.0
