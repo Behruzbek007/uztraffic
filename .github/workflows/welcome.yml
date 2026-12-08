@@ -1,17 +1,14 @@
 name: Welcome
 
-# Birinchi issue yoki PR ochgan odamga avtomatik minnatdorlik va yo'l-yo'riq.
-# pull_request_target ishlatiladi, chunki fork PR'larida oddiy token izoh yoza olmaydi.
-# Bu workflow PR kodini checkout ham, ishga tushirish ham qilmaydi — faqat izoh qoldiradi.
+# Birinchi issue ochgan odamga avtomatik minnatdorlik va yo'l-yo'riq.
+# PR'lar uchun emas: fork PR'larida izoh yozish pull_request_target'ni talab qiladi, GitHub esa uni ochiq
+# repolarda standart holatda cheklaydi (xavfsizlik). Yangi PR mualliflarini maintainer review'da kutib oladi.
 on:
   issues:
-    types: [opened]
-  pull_request_target:
     types: [opened]
 
 permissions:
   issues: write
-  pull-requests: write
 
 jobs:
   greet:
@@ -27,13 +24,3 @@ jobs:
             - if you would like to work on something, look at the [good first issues](https://github.com/Behruzbek007/uztraffic/labels/good%20first%20issue) and comment on the one you pick.
 
             Questions are welcome in English or Uzbek. / Savollarni o'zbek tilida ham yozishingiz mumkin.
-          pr_message: |
-            Thanks for your first pull request to OQIM AI! 🎉
-
-            A maintainer will review it soon. Before that, please check:
-            - `python -m pytest tests` and `ruff check src scripts tests run.py` pass (backend changes);
-            - `cd frontend && npm run lint && npm run build` pass (frontend changes);
-            - the PR description says which issue it closes (`Closes #…`).
-
-            CI on first-time pull requests starts after a maintainer approves it, so a short wait is normal.
-            See [CONTRIBUTING.md](https://github.com/Behruzbek007/uztraffic/blob/main/CONTRIBUTING.md) for details.
