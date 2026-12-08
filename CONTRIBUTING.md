@@ -2,6 +2,9 @@
 
 Thanks for your interest! Issues and pull requests are welcome, in English or Uzbek.
 
+New to the project? The [workshop guide](docs/workshop.md) walks from installation to your first pull request,
+and questions go to [GitHub Discussions](https://github.com/Behruzbek007/uztraffic/discussions).
+
 ## Setting up
 
 Follow the [Quick start](README.md#quick-start) in the README. In short:

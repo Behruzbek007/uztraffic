@@ -226,7 +226,8 @@ If you use OQIM AI in your work, please cite it with [CITATION.cff](CITATION.cff
 ## Contributing
 
 Contributions are welcome — issues labelled [good first issue](https://github.com/Behruzbek007/uztraffic/labels/good%20first%20issue) are a good place to start. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[Code of Conduct](CODE_OF_CONDUCT.md). Bug reports and ideas go to
+[Code of Conduct](CODE_OF_CONDUCT.md). First time? Follow the [workshop guide](docs/workshop.md); questions go to
+[Discussions](https://github.com/Behruzbek007/uztraffic/discussions). Bug reports and ideas go to
 [GitHub Issues](https://github.com/Behruzbek007/uztraffic/issues). Security problems: please report privately, see [SECURITY.md](SECURITY.md).
 
 ## License
