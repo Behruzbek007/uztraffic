@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'motion/react'
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n/context'
 
 /* Tasviriy namuna (haqiqiy o‘lchov emas): AI rejimida navbatlar qisqa va teng,
    Fiks rejimida yashil navbatga qaramay almashadi — bir tomonda tirbandlik to‘planadi. */
@@ -19,9 +20,9 @@ const FIXED = [
   { q: [8, 6], g: 0 },
 ]
 const SLOTS = 12
-const LANES = ['Shimol–Janub', 'Sharq–G‘arb']
 
 export function QueueDemo({ ai }: { ai: boolean }) {
+  const tr = useT()
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { amount: 0.5 })
   const reduce = useReducedMotion()
@@ -39,7 +40,7 @@ export function QueueDemo({ ai }: { ai: boolean }) {
 
   return (
     <div ref={ref} className="space-y-3">
-      {LANES.map((lane, k) => {
+      {tr.queue.lanes.map((lane, k) => {
         const green = frame.g === k
         const q = frame.q[k]
         return (
@@ -49,7 +50,7 @@ export function QueueDemo({ ai }: { ai: boolean }) {
                 <span className={cn('size-2 rounded-full transition-colors duration-300', green ? 'bg-signal-green shadow-[0_0_8px_var(--color-signal-green)]' : 'bg-signal-red')} />
                 {lane}
               </span>
-              <span className="tabular-nums">{q} mashina</span>
+              <span className="tabular-nums">{tr.queue.cars(q)}</span>
             </div>
             <div className="flex gap-1">
               {Array.from({ length: SLOTS }, (_, i) => (
@@ -64,7 +65,7 @@ export function QueueDemo({ ai }: { ai: boolean }) {
           </div>
         )
       })}
-      <p className="pt-1 text-[10.5px] text-krem/40">Tasviriy namuna · haqiqiy o‘lchov emas</p>
+      <p className="pt-1 text-[10.5px] text-krem/40">{tr.queue.note}</p>
     </div>
   )
 }

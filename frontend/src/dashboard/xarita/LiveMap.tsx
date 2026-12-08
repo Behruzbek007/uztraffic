@@ -12,6 +12,7 @@ import { mercX, mercY, ORIGIN_X, ORIGIN_Y, unmercLat, unmercLng, type CarInfo, t
 import { CarCard, CarPeek } from './CarCard'
 import { GRAFIT, QUM } from './mapTheme/styles'
 import { toPalette, type Palette } from './mapTheme/tokens'
+import { useT } from '@/i18n/context'
 
 /* Jonli xarita (MapLibre + OpenFreeMap, kalitsiz). Ustida o‘zimizning qatlamlar:
    yaqinlashtirganda ko‘chalar haqiqiy kenglikdagi asfalt va bo‘lak chiziqlari bilan chiziladi
@@ -69,6 +70,7 @@ type Props = {
 }
 
 export function LiveMap({ mapStyle, labels, lanes, cars, traffic, density, selected, onSelect, padding, className }: Props) {
+  const tr = useT()
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<MLMap | null>(null)
   const pad = useRef<PaddingOptions>({ top: 0, right: 0, bottom: 0, left: 0 })
@@ -536,14 +538,14 @@ export function LiveMap({ mapStyle, labels, lanes, cars, traffic, density, selec
           palette.dark ? 'bg-ink/85 ring-white/10' : 'bg-white/90 ring-black/5',
         )}
       >
-        <button aria-label="Yaqinlashtirish" onClick={() => map.current?.zoomIn()} className={btn}>
+        <button aria-label={tr.map.zoomIn} onClick={() => map.current?.zoomIn()} className={btn}>
           <Icon icon="tabler:plus" className="size-4" />
         </button>
-        <button aria-label="Uzoqlashtirish" onClick={() => map.current?.zoomOut()} className={btn}>
+        <button aria-label={tr.map.zoomOut} onClick={() => map.current?.zoomOut()} className={btn}>
           <Icon icon="tabler:minus" className="size-4" />
         </button>
         <button
-          aria-label={tilted ? 'Tepadan ko‘rinish' : '3D ko‘rinish'}
+          aria-label={tilted ? tr.map.topView : tr.map.view3d}
           aria-pressed={tilted}
           onClick={toggleTilt}
           className={cn(btn, 'text-[11.5px] font-semibold', tilted && 'text-orik')}
@@ -551,7 +553,7 @@ export function LiveMap({ mapStyle, labels, lanes, cars, traffic, density, selec
           3D
         </button>
         <button
-          aria-label="Markazga qaytish"
+          aria-label={tr.map.recenter}
           onClick={() => {
             onSelect(null)
             map.current?.fitBounds(BOUNDS, { padding: homePad(pad.current), duration: 800 })

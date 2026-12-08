@@ -7,6 +7,7 @@ import { useMapSettings } from '../xarita/useMapSettings'
 import { DENSITY, STYLE_OPTIONS } from '../xarita/mapSettings'
 import { loadIndex, type CityIndex } from '../xarita/roads'
 import { Choice, Kbd, Row, Segmented, Slider, ThemePreview, Toggle } from './controls'
+import { LANGS, useI18n, useT } from '@/i18n/context'
 
 /* Sozlamalar modeli: bir joyda — har variant shu bitta holatni turlicha joylashtiradi.
    Har sozlama haqiqatan ishlaydi: mavzu va harakat — butun dashboard’ga, xarita — Jonli xarita sahifasiga. */
@@ -23,27 +24,25 @@ export function useSettings() {
 }
 export type SettingsModel = ReturnType<typeof useSettings>
 
+// sarlavha va izoh — i18n’dagi settings.sections[id]
 export const SECTIONS = [
-  { id: 'korinish', title: 'Ko‘rinish', icon: 'tabler:palette', desc: 'Mavzu va animatsiyalar' },
-  { id: 'xarita', title: 'Xarita', icon: 'tabler:map-2', desc: 'Uslub, qatlamlar va mashinalar' },
-  { id: 'klaviatura', title: 'Klaviatura', icon: 'tabler:keyboard', desc: 'Tezkor tugmalar' },
-  { id: 'malumot', title: 'Ma’lumot', icon: 'tabler:database', desc: 'Manba va xarita ma’lumotlari' },
-  { id: 'tiklash', title: 'Tiklash', icon: 'tabler:restore', desc: 'Standart holatga qaytarish' },
+  { id: 'korinish', icon: 'tabler:palette' },
+  { id: 'xarita', icon: 'tabler:map-2' },
+  { id: 'klaviatura', icon: 'tabler:keyboard' },
+  { id: 'malumot', icon: 'tabler:database' },
+  { id: 'tiklash', icon: 'tabler:restore' },
 ] as const
 export type SectionId = (typeof SECTIONS)[number]['id']
 
-const THEMES: { id: ThemePref; label: string; hint: string }[] = [
-  { id: 'light', label: 'Och shisha', hint: 'Qum xarita, oq shisha' },
-  { id: 'dark', label: 'To‘q shisha', hint: 'Grafit xarita, qora shisha' },
-  { id: 'system', label: 'Tizimga mos', hint: 'Kompyuter sozlamasi' },
-]
+const THEMES: ThemePref[] = ['light', 'dark', 'system']
 
 export function ThemeChoices({ s, layoutId = 'theme-dot' }: { s: SettingsModel; layoutId?: string }) {
+  const t = useT().settings
   return (
-    <div role="radiogroup" aria-label="Mavzu" className="grid grid-cols-3 gap-2">
-      {THEMES.map((o) => (
-        <Choice key={o.id} on={s.theme.pref === o.id} onClick={() => s.theme.setPref(o.id)} label={o.label} hint={o.hint} layoutId={layoutId}>
-          {o.id === 'system' ? (
+    <div role="radiogroup" aria-label={t.theme.title} className="grid grid-cols-3 gap-2">
+      {THEMES.map((id) => (
+        <Choice key={id} on={s.theme.pref === id} onClick={() => s.theme.setPref(id)} label={t.themes[id].label} hint={t.themes[id].hint} layoutId={layoutId}>
+          {id === 'system' ? (
             <span className="absolute inset-0 flex">
               <span className="relative w-1/2 overflow-hidden">
                 <span className="absolute inset-y-0 left-0 w-[200%]">
@@ -57,7 +56,7 @@ export function ThemeChoices({ s, layoutId = 'theme-dot' }: { s: SettingsModel; 
               </span>
             </span>
           ) : (
-            <ThemePreview tone={o.id} />
+            <ThemePreview tone={id} />
           )}
         </Choice>
       ))}
@@ -66,15 +65,16 @@ export function ThemeChoices({ s, layoutId = 'theme-dot' }: { s: SettingsModel; 
 }
 
 export function MotionRow({ s }: { s: SettingsModel }) {
+  const t = useT().settings.motion
   return (
-    <Row title="Harakat" desc="Kamaytirilganda siljish va kattalashish animatsiyalari o‘chadi, faqat silliq paydo bo‘lish qoladi">
+    <Row title={t.title} desc={t.desc}>
       <Segmented
         id="motion"
         value={s.theme.motion}
         onChange={s.theme.setMotion}
         options={[
-          { id: 'system', label: 'Tizimga mos' },
-          { id: 'reduce', label: 'Kamaytirilgan' },
+          { id: 'system', label: t.system },
+          { id: 'reduce', label: t.reduce },
         ]}
       />
     </Row>
@@ -82,10 +82,11 @@ export function MotionRow({ s }: { s: SettingsModel }) {
 }
 
 export function MapStyleChoices({ s, layoutId = 'map-style-dot' }: { s: SettingsModel; layoutId?: string }) {
+  const t = useT()
   return (
-    <div role="radiogroup" aria-label="Xarita uslubi" className="grid grid-cols-3 gap-2">
+    <div role="radiogroup" aria-label={t.settings.mapStyle.aria} className="grid grid-cols-3 gap-2">
       {STYLE_OPTIONS.map((o) => (
-        <Choice key={o.id} on={s.map.style === o.id} onClick={() => s.setMap({ style: o.id })} label={o.label} layoutId={layoutId}>
+        <Choice key={o.id} on={s.map.style === o.id} onClick={() => s.setMap({ style: o.id })} label={t.map.styles[o.id]} layoutId={layoutId}>
           <span className="absolute inset-0" style={{ background: o.swatch }} />
         </Choice>
       ))}
@@ -94,19 +95,20 @@ export function MapStyleChoices({ s, layoutId = 'map-style-dot' }: { s: Settings
 }
 
 export function MapToggles({ s }: { s: SettingsModel }) {
+  const t = useT().map.toggles
   return (
     <>
-      <Row title="Ko‘cha nomlari" desc="Xaritadagi ko‘cha yozuvlari">
-        <Toggle label="Ko‘cha nomlari" checked={s.map.labels} onChange={(v) => s.setMap({ labels: v })} />
+      <Row title={t.labels.title} desc={t.labels.desc}>
+        <Toggle label={t.labels.title} checked={s.map.labels} onChange={(v) => s.setMap({ labels: v })} />
       </Row>
-      <Row title="Yo‘l bo‘laklari" desc="Yaqinlashtirganda haqiqiy kenglikdagi asfalt va chiziqlar (OSM)">
-        <Toggle label="Yo‘l bo‘laklari" checked={s.map.lanes} onChange={(v) => s.setMap({ lanes: v })} />
+      <Row title={t.lanes.title} desc={t.lanes.desc}>
+        <Toggle label={t.lanes.title} checked={s.map.lanes} onChange={(v) => s.setMap({ lanes: v })} />
       </Row>
-      <Row title="Mashinalar" desc="Bo‘laklar bo‘ylab yuradigan simulyatsiya — 15-zoomdan yaqinda">
-        <Toggle label="Mashinalar" checked={s.map.cars} onChange={(v) => s.setMap({ cars: v })} />
+      <Row title={t.cars.title} desc={t.cars.desc}>
+        <Toggle label={t.cars.title} checked={s.map.cars} onChange={(v) => s.setMap({ cars: v })} />
       </Row>
-      <Row title="Tirbandlik" desc="Yo‘llar yashil, sariq yoki qizil. Uzoqda — namunaviy, 15-zoomdan yaqinda — simulyatsiyadagi mashinalar tezligi va soniga qarab">
-        <Toggle label="Tirbandlik" checked={s.map.traffic} onChange={(v) => s.setMap({ traffic: v })} />
+      <Row title={t.traffic.title} desc={t.traffic.desc}>
+        <Toggle label={t.traffic.title} checked={s.map.traffic} onChange={(v) => s.setMap({ traffic: v })} />
       </Row>
     </>
   )
@@ -114,18 +116,15 @@ export function MapToggles({ s }: { s: SettingsModel }) {
 
 export function DensityRow({ s, big }: { s: SettingsModel; big?: boolean }) {
   const t = useTone()
-  const level = s.map.density < 10 ? 'Siyrak' : s.map.density < 18 ? 'O‘rtacha' : 'Tig‘iz'
+  const d = useT().settings.density
+  const level = s.map.density < 10 ? d.sparse : s.map.density < 18 ? d.medium : d.dense
   return (
-    <Row
-      stack
-      title="Mashinalar zichligi"
-      desc={s.map.cars ? 'Ko‘proq mashina — tig‘izroq ko‘chalar, lekin hisob ham ko‘payadi' : 'Mashinalar o‘chiq'}
-    >
+    <Row stack title={d.title} desc={s.map.cars ? d.descOn : d.descOff}>
       <div className="flex items-center gap-4">
-        <Slider label="Mashinalar zichligi" value={s.map.density} min={DENSITY.min} max={DENSITY.max} onChange={(v) => s.setMap({ density: v })} disabled={!s.map.cars} />
+        <Slider label={d.title} value={s.map.density} min={DENSITY.min} max={DENSITY.max} onChange={(v) => s.setMap({ density: v })} disabled={!s.map.cars} />
         <span className={cn('w-28 shrink-0 text-right tabular-nums', big ? 'font-display text-[22px] font-bold' : 'text-[13px] font-semibold')}>
           {s.map.density}
-          <span className={cn('ml-1 text-[11.5px] font-normal', t.muted)}>/ bo‘lak-km</span>
+          <span className={cn('ml-1 text-[11.5px] font-normal', t.muted)}>{d.unit}</span>
         </span>
       </div>
       <p className={cn('-mt-2 text-[12px]', t.muted)}>{level}</p>
@@ -134,14 +133,10 @@ export function DensityRow({ s, big }: { s: SettingsModel; big?: boolean }) {
 }
 
 export function ShortcutRows() {
-  const items: [string[], string][] = [
-    [['['], 'Sidebar’ni yig‘ish yoki kengaytirish'],
-    [['Esc'], 'Ochiq menyuni yopish'],
-    [['Ctrl', 'bosish'], 'Bo‘limni yangi tabda ochish'],
-  ]
+  const items = useT().settings.shortcuts
   return (
     <>
-      {items.map(([keys, label]) => (
+      {items.map(({ keys, label }) => (
         <Row key={label} title={label}>
           <span className="flex items-center gap-1">
             {keys.map((k, i) => (
@@ -159,21 +154,23 @@ export function ShortcutRows() {
 
 export function DataRows({ s, compact }: { s: SettingsModel; compact?: boolean }) {
   const t = useTone()
+  const { t: tr } = useI18n()
+  const d = tr.settings.data
   const c = s.city
   return (
     <>
-      <Row title="Ma’lumot manbai" desc="Chorraha holatlari va AI natijalari hozircha namunaviy — jonli backend ulanmagan">
+      <Row title={d.sourceTitle} desc={d.sourceDesc}>
         <span className={cn('inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium', t.sub)}>
-          <span className="size-1.5 rounded-full bg-signal-amber" /> Namunaviy
+          <span className="size-1.5 rounded-full bg-signal-amber" /> {d.sample}
         </span>
       </Row>
-      <Row title="Ko‘chalar (OpenStreetMap)" desc={c ? `Yangilangan: ${c.built}` : 'Yuklanmoqda…'} stack={!compact}>
+      <Row title={d.streetsTitle} desc={c ? d.updated(c.built) : d.loading} stack={!compact}>
         {c && (
           <div className={cn('grid grid-cols-3 gap-2', compact && 'w-full')}>
             {[
-              [c.roads.toLocaleString('ru-RU').replace(/,/g, ' '), 'ko‘cha'],
-              [c.tiles.length, 'katak'],
-              [c.signals, 'svetofor'],
+              [tr.fmt.int(c.roads), d.roads],
+              [c.tiles.length, d.tiles],
+              [c.signals, d.signals],
             ].map(([v, l]) => (
               <div key={l as string} className={cn('rounded-xl px-3 py-2', t.sub)}>
                 <p className="font-display text-[18px] font-bold tabular-nums">{v}</p>
@@ -183,7 +180,7 @@ export function DataRows({ s, compact }: { s: SettingsModel; compact?: boolean }
           </div>
         )}
       </Row>
-      <Row title="Xarita" desc="© OpenStreetMap hissadorlari · OpenFreeMap (kalitsiz)">
+      <Row title={d.mapTitle} desc={d.mapDesc}>
         <Icon icon="tabler:world" className={cn('size-5', t.muted)} />
       </Row>
     </>
@@ -194,6 +191,7 @@ const KEYS = ['oqim.theme', 'oqim.motion', 'oqim.mapSettings.v3', 'oqim.sidebar'
 
 export function ResetRow() {
   const t = useTone()
+  const r = useT().settings.reset
   const [ask, setAsk] = useState(false)
   const reset = () => {
     for (const k of KEYS)
@@ -205,21 +203,31 @@ export function ResetRow() {
     location.reload()
   }
   return (
-    <Row title="Barcha sozlamalarni tiklash" desc="Mavzu, harakat, xarita va sidebar holati standartga qaytadi. Faqat shu brauzerda.">
+    <Row title={r.title} desc={r.desc}>
       {ask ? (
         <span className="flex shrink-0 gap-2">
           <button onClick={() => setAsk(false)} className={cn('h-9 rounded-full px-4 text-[13px] font-medium', t.chipOff)}>
-            Bekor
+            {r.cancel}
           </button>
           <button onClick={reset} className="h-9 rounded-full bg-signal-red px-4 text-[13px] font-medium text-white">
-            Ha, tiklash
+            {r.confirm}
           </button>
         </span>
       ) : (
         <button onClick={() => setAsk(true)} className={cn('h-9 shrink-0 rounded-full px-4 text-[13px] font-medium', t.chipOff)}>
-          Tiklash…
+          {r.ask}
         </button>
       )}
+    </Row>
+  )
+}
+
+/* Interfeys tili: tanlov shu brauzerda eslab qolinadi (landing va dashboard umumiy kalitdan foydalanadi) */
+export function LanguageRow() {
+  const { lang, setLang, t } = useI18n()
+  return (
+    <Row title={t.lang.settingsTitle} desc={t.lang.settingsDesc}>
+      <Segmented id="lang" value={lang} onChange={setLang} options={LANGS.map((l) => ({ id: l, label: t.lang[l] }))} />
     </Row>
   )
 }

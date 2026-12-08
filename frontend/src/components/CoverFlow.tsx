@@ -14,6 +14,7 @@ import { Icon } from '@iconify/react'
 import type { Feature } from '@/data/features'
 import { project, spring, springMomentum } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n/context'
 
 const SPACING = 300 // qo‘shni kartalar markazlari orasidagi masofa (px) — yon kartalar sarlavhasi yopilmasin
 const DRAG_SLOP = 8 // yo‘nalishni aniqlashdan oldingi histerezis
@@ -38,6 +39,7 @@ function layout(offset: number) {
 }
 
 export function CoverFlow({ items, start = 2 }: { items: Feature[]; start?: number }) {
+  const t = useT()
   const n = items.length
   const pos = useMotionValue(start)
   const progress = useMotionValue(0) // avtomatik aylanish taymeri 0→1
@@ -139,8 +141,8 @@ export function CoverFlow({ items, start = 2 }: { items: Feature[]; start?: numb
       <div
         ref={track}
         role="region"
-        aria-roledescription="karusel"
-        aria-label="OQIM imkoniyatlari"
+        aria-roledescription={t.features.carousel}
+        aria-label={t.features.carouselLabel}
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') step(1)
@@ -168,18 +170,18 @@ export function CoverFlow({ items, start = 2 }: { items: Feature[]; start?: numb
         className="relative mx-auto h-[520px] w-full cursor-grab touch-pan-y select-none overflow-hidden outline-none active:cursor-grabbing"
       >
         {items.map((f, i) => (
-          <Card key={f.title} f={f} i={i} n={n} pos={pos} active={i === active} onSelect={() => goTo(i)} />
+          <Card key={f.img} f={f} i={i} n={n} pos={pos} active={i === active} onSelect={() => goTo(i)} />
         ))}
       </div>
 
       <div className="mt-4 flex items-center justify-center gap-6">
-        <RoundButton label="Oldingi" icon="tabler:arrow-left" onClick={() => step(-1)} />
+        <RoundButton label={t.features.prev} icon="tabler:arrow-left" onClick={() => step(-1)} />
         <div className="flex min-w-[200px] flex-col items-center gap-3">
           <span className="font-display text-[17px] font-bold tracking-[-0.02em]">{items[active].title}</span>
           <div className="flex items-center gap-1.5">
             {items.map((f, i) => (
               <button
-                key={f.title}
+                key={f.img}
                 aria-label={f.title}
                 aria-current={i === active}
                 onClick={() => goTo(i)}
@@ -198,7 +200,7 @@ export function CoverFlow({ items, start = 2 }: { items: Feature[]; start?: numb
             ))}
           </div>
         </div>
-        <RoundButton label="Keyingi" icon="tabler:arrow-right" onClick={() => step(1)} />
+        <RoundButton label={t.features.next} icon="tabler:arrow-right" onClick={() => step(1)} />
       </div>
     </div>
   )
@@ -207,6 +209,7 @@ export function CoverFlow({ items, start = 2 }: { items: Feature[]; start?: numb
 type CardProps = { f: Feature; i: number; n: number; pos: MotionValue<number>; active: boolean; onSelect: () => void }
 
 function Card({ f, i, n, pos, active, onSelect }: CardProps) {
+  const t = useT()
   const off = (p: number) => ringOffset(i - p, n)
   const x = useTransform(pos, (p) => layout(off(p)).x)
   const scale = useTransform(pos, (p) => layout(off(p)).scale)
@@ -260,7 +263,7 @@ function Card({ f, i, n, pos, active, onSelect }: CardProps) {
         </div>
         <motion.a
           href="#qanday"
-          aria-label={`${f.title} — batafsil`}
+          aria-label={t.features.more(f.title)}
           tabIndex={active ? 0 : -1}
           onClick={(e) => e.stopPropagation()}
           style={{ opacity: details }}

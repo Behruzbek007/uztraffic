@@ -199,7 +199,8 @@ export function createCarLayer(onStats?: (s: Frame['stats']) => void) {
   let n3 = 0
   let prev: Frame | null = null
   let cur: Frame | null = null
-  let marks = new Float32Array(0)
+  // aniq tip: worker'dan kelgan massiv ArrayBufferLike ustida bo'lishi mumkin (TS 5.9 typed array generic'lari)
+  let marks: Float32Array = new Float32Array(0)
   let tPrev = 0
   let tCur = 0
   let visible = true

@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { cn } from '@/lib/utils'
 import { useTheme } from '../theme'
 import { LEVEL, type Spot } from '../xarita/sample'
+import { useT } from '@/i18n/context'
 
 /* Chorrahalar sahifasi uchun umumiy qismlar. Raqamlar NAMUNAVIY (xarita/sample.ts) —
    kutish vaqti va tarix shu namunadan deterministik hisoblanadi, o‘lchov emas. */
@@ -60,6 +61,7 @@ export function Sparkline({ data, color, className, height = 32 }: { data: numbe
 /* 4 tomonlama chorraha sxemasi: har kirishda svetofor va navbatdagi mashinalar (yuqoridan ko‘rinish) */
 export function Junction({ spot, size = 200, className }: { spot: Spot; size?: number; className?: string }) {
   const { dark } = useTone()
+  const tr = useT()
   const road = dark ? '#34302c' : '#d9d2c8'
   const mark = dark ? 'rgba(244,239,233,0.35)' : 'rgba(255,255,255,0.9)'
   const carFill = dark ? '#cfc8bf' : '#6f6a64'
@@ -77,7 +79,7 @@ export function Junction({ spot, size = 200, className }: { spot: Spot; size?: n
     { key: 'w', rot: 90, on: !ns },
   ]
   return (
-    <svg viewBox="0 0 200 200" width={size} height={size} className={className} role="img" aria-label={`${spot.name}: ${ns ? 'shimol–janub' : 'g‘arb–sharq'} yashil`}>
+    <svg viewBox="0 0 200 200" width={size} height={size} className={className} role="img" aria-label={tr.control.junctionAria(spot.name, ns)}>
       <rect x="78" y="0" width="44" height="200" rx="2" fill={road} />
       <rect x="0" y="78" width="200" height="44" rx="2" fill={road} />
       {[0, 90].map((r) => (

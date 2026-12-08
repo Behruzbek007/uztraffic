@@ -1,0 +1,26 @@
+name: Welcome
+
+# Birinchi issue ochgan odamga avtomatik minnatdorlik va yo'l-yo'riq.
+# PR'lar uchun emas: fork PR'larida izoh yozish pull_request_target'ni talab qiladi, GitHub esa uni ochiq
+# repolarda standart holatda cheklaydi (xavfsizlik). Yangi PR mualliflarini maintainer review'da kutib oladi.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
+        with:
+          issue_message: |
+            Thanks for opening your first issue in OQIM AI! 👋
+
+            A maintainer will reply soon. In the meantime:
+            - if it is a bug, please include the steps, the logs and your OS / Python / Node versions;
+            - if you would like to work on something, look at the [good first issues](https://github.com/Behruzbek007/uztraffic/labels/good%20first%20issue) and comment on the one you pick.
+
+            Questions are welcome in English or Uzbek. / Savollarni o'zbek tilida ham yozishingiz mumkin.

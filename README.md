@@ -48,6 +48,7 @@ better, and builds the tooling to test that question honestly.
 | **GPS vehicle simulation** | 240 agents drive the OSM road graph, stop at red lights and queue at intersections. A phone can join as a real vehicle via `/gps`. |
 | **Emergency vehicle priority** | `POST /api/emergency/route` plans an ambulance route and pre-empts the signals along it. |
 | **Dashboard** | React + MapLibre live map of central Tashkent with an in-browser traffic animation on the OSM street tiles. *Work in progress:* the dashboard is not yet connected to the backend API; the intersection list and the analytics page show clearly labelled sample data, and the emergency and events pages are placeholders (see [good first issues](https://github.com/Behruzbek007/uztraffic/labels/good%20first%20issue)). |
+| **Two languages** | The web UI is available in Uzbek (default) and English; switch in the navbar, the sidebar or Settings. |
 | **REST + WebSocket API** | FastAPI with OpenAPI docs at `/docs`; a 1 Hz snapshot stream on `/ws/realtime`. Contract: [docs/dashboard-api.md](docs/dashboard-api.md). |
 
 ## Architecture
@@ -226,7 +227,8 @@ If you use OQIM AI in your work, please cite it with [CITATION.cff](CITATION.cff
 ## Contributing
 
 Contributions are welcome — issues labelled [good first issue](https://github.com/Behruzbek007/uztraffic/labels/good%20first%20issue) are a good place to start. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[Code of Conduct](CODE_OF_CONDUCT.md). Bug reports and ideas go to
+[Code of Conduct](CODE_OF_CONDUCT.md). First time? Follow the [workshop guide](docs/workshop.md); questions go to
+[Discussions](https://github.com/Behruzbek007/uztraffic/discussions). Bug reports and ideas go to
 [GitHub Issues](https://github.com/Behruzbek007/uztraffic/issues). Security problems: please report privately, see [SECURITY.md](SECURITY.md).
 
 ## License

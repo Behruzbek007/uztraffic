@@ -12,6 +12,8 @@ import { TezYordamPage } from './pages/TezYordamPage'
 import { HodisalarPage } from './pages/HodisalarPage'
 import { SozlamalarPage } from './pages/SozlamalarPage'
 import { useTheme } from './theme'
+import { useI18n } from '@/i18n/context'
+import { LangSwitch } from '@/i18n/LangSwitch'
 
 const PAGES: Record<PageId, ComponentType> = {
   xarita: XaritaPage,
@@ -26,7 +28,8 @@ const IDS = ALL_PAGES.map((n) => n.id)
 /* Dashboard qobig‘i: sidebar + sarlavha; har bo‘lim alohida sahifa (/dashboard/<id>) */
 export function Dashboard() {
   const [page, go] = useRoute(IDS)
-  const label = ALL_PAGES.find((n) => n.id === page)!.label
+  const { t } = useI18n()
+  const label = t.pages[page]
   const Page = PAGES[page]
   const [chrome, setChrome] = useState<Chrome>(CARD)
   const [actions, setActions] = useState<HTMLElement | null>(null)
@@ -75,9 +78,11 @@ export function Dashboard() {
           <main className="flex min-w-0 flex-1 flex-col py-3 pl-2 lg:pl-0">
             {/* telefon: ixcham sarlavha */}
             <div className="pointer-events-auto mb-4 flex items-center justify-between lg:hidden">
-              <a href="/" aria-label="OQIM bosh sahifa">
+              <a href="/" aria-label={t.nav.home}>
                 <img src="/brand/oqim-horizontal.svg" alt="OQIM" className="h-10 w-auto" />
               </a>
+              {/* sidebar bu kenglikda yo‘q — til almashtirgich shu yerda */}
+              <LangSwitch tone={dark ? 'light' : 'dark'} />
             </div>
 
             {/* sahifa almashganda: tez, bouncesiz o‘tish — eskisi so‘nadi, yangisi biroz pastdan chiqadi */}
@@ -93,7 +98,7 @@ export function Dashboard() {
                 <div className="flex items-center justify-between gap-3">
                   <header className={cn(chrome.full && cn('pointer-events-auto self-start rounded-[22px] px-5 py-3', glassClass(chrome.glass)))}>
                     <p className={cn('flex items-center gap-1.5 text-[13px]', dark ? 'text-krem/60' : 'text-ash')}>
-                      Toshkent <Icon icon="tabler:chevron-right" className="size-3.5" /> Markaz
+                      {t.shell.city} <Icon icon="tabler:chevron-right" className="size-3.5" /> {t.shell.area}
                     </p>
                     <h1 className="mt-1 font-display text-[clamp(28px,3vw,38px)] font-bold leading-none tracking-[-0.035em]">{label}</h1>
                   </header>

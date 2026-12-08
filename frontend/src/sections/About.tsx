@@ -7,22 +7,25 @@ import { ScrollWords } from '@/components/ScrollWords'
 import { CountUp } from '@/components/CountUp'
 import { QueueDemo } from '@/components/QueueDemo'
 import { reveal, spring } from '@/lib/motion'
+import { useT } from '@/i18n/context'
 
-/* Har nuqta ≈ 50 000 mashina. Raqamlar loyiha tadqiqotidagi baholar. */
+/* Har nuqta ≈ 50 000 mashina. Raqamlar loyiha tadqiqotidagi baholar. Yorliqlar — i18n’da, shu tartibda. */
 const LOAD = [
-  { label: 'Yo‘l sig‘imi', value: 400, dots: 8 },
-  { label: 'Mashinalar', value: 770, dots: 15 },
-  { label: 'Ortiqcha yuk', value: 370, dots: 7 },
+  { value: 400, dots: 8 },
+  { value: 770, dots: 15 },
+  { value: 370, dots: 7 },
 ]
 
-const STATS: { icon: string; to?: number; text?: string; suffix?: string; label: string }[] = [
-  { icon: 'tabler:repeat', to: 500, label: 'o‘qitish epizodi' },
-  { icon: 'tabler:traffic-lights', to: 4, suffix: ' ta', label: 'svetofor harakati' },
-  { icon: 'tabler:sparkles', to: 3, suffix: ' ta', label: 'AI modeli' },
-  { icon: 'tabler:clock-hour-4', text: '24/7', label: 'jonli monitoring' },
+// matn va sanoq qo‘shimchasi (suffix) — i18n’dagi about.stats, shu tartibda
+const STATS: { icon: string; to?: number; text?: string }[] = [
+  { icon: 'tabler:repeat', to: 500 },
+  { icon: 'tabler:traffic-lights', to: 4 },
+  { icon: 'tabler:sparkles', to: 3 },
+  { icon: 'tabler:clock-hour-4', text: '24/7' },
 ]
 
 export function About() {
+  const t = useT()
   const [ai, setAi] = useState(true)
 
   // foto karta ichidagi parallaks: karta ko‘rinish oralig‘ida rasm sekinroq siljiydi
@@ -33,13 +36,13 @@ export function About() {
   return (
     <section id="loyiha" className="mx-auto max-w-[1200px] scroll-mt-16 px-5 py-20 md:px-8 md:py-28">
       <motion.div {...reveal}>
-        <SectionTag>Loyiha haqida</SectionTag>
+        <SectionTag>{t.about.tag}</SectionTag>
       </motion.div>
       <ScrollWords
         className="mt-8 max-w-[1040px] font-display text-[clamp(30px,4.2vw,56px)] font-bold leading-[1.08] tracking-[-0.035em]"
         parts={[
-          { text: 'Oqim — oddiy svetofor emas. GPS’dan neyron tarmoqqacha, har bir qaror' },
-          { text: 'Toshkent ko‘chalaridagi real oqimga tayanadi.', muted: true },
+          { text: t.about.lead },
+          { text: t.about.leadMuted, muted: true },
         ]}
       />
 
@@ -54,14 +57,14 @@ export function About() {
               <span className="relative inline-grid">
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span key={ai ? 'ai' : 'fix'} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={spring}>
-                    {ai ? 'AI rejimi' : 'Fiks taymer'}
+                    {ai ? t.about.modeAi : t.about.modeFixed}
                   </motion.span>
                 </AnimatePresence>
               </span>
               <Switch
                 checked={ai}
                 onCheckedChange={setAi}
-                aria-label="AI rejimini yoqish"
+                aria-label={t.about.modeAria}
                 className="data-[state=checked]:bg-orik-deep data-[state=unchecked]:bg-white/20"
               />
             </label>
@@ -78,13 +81,11 @@ export function About() {
             >
               {ai ? (
                 <>
-                  Svetofor navbatni ko‘radi va yashilni kerakli yo‘nalishga beradi —{' '}
-                  <span className="text-orik">navbatlar qisqa va teng.</span>
+                  {t.about.aiText} <span className="text-orik">{t.about.aiAccent}</span>
                 </>
               ) : (
                 <>
-                  Har 30 soniyada ko‘r-ko‘rona almashadi —{' '}
-                  <span className="text-krem/50">bir tomonda tirbandlik to‘planadi.</span>
+                  {t.about.fixedText} <span className="text-krem/50">{t.about.fixedMuted}</span>
                 </>
               )}
             </motion.p>
@@ -100,15 +101,15 @@ export function About() {
           <div ref={photo} className="absolute inset-0">
             <motion.img
               src="/photos/temur.webp"
-              alt="Toshkentdagi Amir Temur haykali"
+              alt={t.about.photoAlt}
               style={{ y: photoY }}
               className="absolute inset-x-0 -top-[10%] h-[120%] w-full object-cover transition-[scale] duration-[900ms] ease-out-soft will-change-transform group-hover:scale-[1.04]"
             />
           </div>
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(12_11_10/0)_40%,rgb(12_11_10/0.75))]" />
           <div className="absolute inset-x-6 bottom-6 text-white">
-            <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-white/70">Toshkent uchun</p>
-            <p className="mt-1 font-display text-[24px] font-bold leading-tight tracking-[-0.025em]">Haqiqiy ko‘chalar, haqiqiy chorrahalar</p>
+            <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-white/70">{t.about.photoKicker}</p>
+            <p className="mt-1 font-display text-[24px] font-bold leading-tight tracking-[-0.025em]">{t.about.photoTitle}</p>
           </div>
         </motion.article>
 
@@ -117,14 +118,14 @@ export function About() {
           <p className="font-display text-[52px] font-bold leading-none tracking-[-0.045em]">
             <CountUp to={770000} suffix="+" />
           </p>
-          <p className="mt-2 text-[15px] font-medium">mashina shahar yo‘llarida</p>
+          <p className="mt-2 text-[15px] font-medium">{t.about.vehicles}</p>
           <p className="mt-3 text-[13px] leading-relaxed text-ash">
-            Yo‘llar 400 ming mashinaga mo‘ljallangan — yuk sig‘imdan deyarli ikki barobar ko‘p.
+            {t.about.vehiclesNote}
           </p>
           <div className="mt-auto space-y-3 pt-6">
             {LOAD.map((r, row) => (
-              <div key={r.label} className="grid grid-cols-[84px_1fr_36px] items-center gap-3 text-[12px]">
-                <span className="text-ink/70">{r.label}</span>
+              <div key={row} className="grid grid-cols-[84px_1fr_36px] items-center gap-3 text-[12px]">
+                <span className="text-ink/70">{t.about.load[row]}</span>
                 <span className="grid max-w-[220px] grid-cols-[repeat(15,minmax(0,1fr))] gap-[4px]">
                   {Array.from({ length: 15 }, (_, i) => (
                     <motion.i
@@ -141,22 +142,22 @@ export function About() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-[11px] text-ash">Loyiha tadqiqotidagi baholar · 1 nuqta ≈ 50 ming</p>
+          <p className="mt-4 text-[11px] text-ash">{t.about.loadNote}</p>
         </motion.article>
       </div>
 
       <motion.dl {...reveal} className="mt-16 grid grid-cols-2 overflow-hidden rounded-[30px] border border-line md:grid-cols-4">
         {STATS.map((s, i) => (
           <div
-            key={s.label}
+            key={i}
             className={`flex flex-col items-start gap-5 p-7 ${i % 2 ? 'border-l border-line' : ''} ${i > 1 ? 'border-t border-line md:border-t-0' : ''} ${i === 2 ? 'md:border-l' : ''}`}
           >
             <Icon icon={s.icon} className="size-6 text-orik-deep" />
             <div>
               <dt className="font-display text-[clamp(34px,3.6vw,46px)] font-bold leading-none tracking-[-0.04em]">
-                {s.to != null ? <CountUp to={s.to} suffix={s.suffix} /> : s.text}
+                {s.to != null ? <CountUp to={s.to} suffix={t.about.stats[i].suffix} /> : s.text}
               </dt>
-              <dd className="mt-2 text-[13px] text-ash">{s.label}</dd>
+              <dd className="mt-2 text-[13px] text-ash">{t.about.stats[i].label}</dd>
             </div>
           </div>
         ))}

@@ -188,58 +188,198 @@
     .log .log-entry { margin-bottom: 4px; line-height: 1.5; }
     .log .log-entry.err { color: #ff5577; }
     .log .log-entry.ok  { color: #00cc66; }
+
+    /* Til almashtirgich: tepada o'ngda, sahifa uslubida */
+    .lang {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .lang button {
+      border: none;
+      background: transparent;
+      color: #6b7a99;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang button[aria-pressed="true"] { background: rgba(255,255,255,0.14); color: #fff; }
   </style>
 </head>
 <body>
 
+  <div class="lang" role="group" id="langBox">
+    <button type="button" data-lang="uz" lang="uz" aria-label="O'zbekcha">UZ</button>
+    <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+  </div>
+
   <div class="logo">OQIM AI</div>
   <h1>GPS Tracker</h1>
-  <p class="subtitle">Qurilmangiz koordinatlarini real vaqtda serverga yuboring</p>
+  <p class="subtitle" data-i18n="subtitle">Qurilmangiz koordinatlarini real vaqtda serverga yuboring</p>
 
   <div class="card">
-    <label>Mashina ID</label>
-    <input type="text" id="vehicleId" value="CAR-001" maxlength="20" placeholder="Masalan: BUS-012">
+    <label for="vehicleId" data-i18n="vehicleId">Mashina ID</label>
+    <input type="text" id="vehicleId" value="CAR-001" maxlength="20" placeholder="Masalan: BUS-012" data-i18n-ph="vehiclePh">
   </div>
 
   <div class="status-card" id="statusCard">
     <div class="status-row">
-      <span class="key">Holat</span>
-      <span class="val" id="statusText">To'xtatilgan</span>
+      <span class="key" data-i18n="status">Holat</span>
+      <span class="val" id="statusText" data-i18n="stopped">To'xtatilgan</span>
     </div>
     <div class="status-row">
-      <span class="key">Kenglik (Lat)</span>
+      <span class="key" data-i18n="lat">Kenglik (Lat)</span>
       <span class="val blue" id="latVal">—</span>
     </div>
     <div class="status-row">
-      <span class="key">Uzunlik (Lng)</span>
+      <span class="key" data-i18n="lng">Uzunlik (Lng)</span>
       <span class="val blue" id="lngVal">—</span>
     </div>
     <div class="status-row">
-      <span class="key">Tezlik</span>
+      <span class="key" data-i18n="speed">Tezlik</span>
       <span class="val" id="speedVal">—</span>
     </div>
     <div class="status-row">
-      <span class="key">Yuborildi</span>
+      <span class="key" data-i18n="sent">Yuborildi</span>
       <span class="val green" id="sentCount">0 ta</span>
     </div>
     <div class="status-row">
-      <span class="key">Oxirgi yuborish</span>
+      <span class="key" data-i18n="lastSent">Oxirgi yuborish</span>
       <span class="val" id="lastSent">—</span>
     </div>
   </div>
 
   <div class="pulse-wrap">
     <div class="pulse-dot" id="pulseDot"></div>
-    <span class="pulse-label" id="pulseLabel">Kutilmoqda...</span>
+    <span class="pulse-label" id="pulseLabel" data-i18n="waiting">Kutilmoqda...</span>
   </div>
 
-  <button class="btn-toggle start" id="toggleBtn" onclick="toggleTracking()">
+  <button class="btn-toggle start" id="toggleBtn" onclick="toggleTracking()" data-i18n="start">
     ▶ Kuzatishni Boshlash
   </button>
 
-  <div class="log" id="log"><div class="log-entry">Tizim tayyor. Boshlash tugmasini bosing.</div></div>
+  <div class="log" id="log"><div class="log-entry" data-i18n="ready">Tizim tayyor. Boshlash tugmasini bosing.</div></div>
 
   <script>
+    // Til: React ilovasi bilan umumiy kalit (oqim.lang). O'zbekcha — asosiy; brauzer tili inglizcha bo'lsa — inglizcha.
+    const I18N = {
+      uz: {
+        title: 'OQIM AI — GPS Tracker',
+        subtitle: 'Qurilmangiz koordinatlarini real vaqtda serverga yuboring',
+        vehicleId: 'Mashina ID',
+        vehiclePh: 'Masalan: BUS-012',
+        status: 'Holat',
+        stopped: 'To\'xtatilgan',
+        running: 'Ishlayapti',
+        lat: 'Kenglik (Lat)',
+        lng: 'Uzunlik (Lng)',
+        speed: 'Tezlik',
+        sent: 'Yuborildi',
+        sentCount: (n) => n + ' ta',
+        lastSent: 'Oxirgi yuborish',
+        waiting: 'Kutilmoqda...',
+        start: '▶ Kuzatishni Boshlash',
+        stop: '⏹ To\'xtatish',
+        ready: 'Tizim tayyor. Boshlash tugmasini bosing.',
+        connected: '🟢 Server bilan ulangan',
+        serverErrorPulse: '🔴 Server xatosi',
+        cannotConnect: '🔴 Ulanib bo\'lmadi',
+        gpsDenied: '🔴 GPS ruxsat berilmadi',
+        gpsWaitingPulse: '📡 GPS signali kutilmoqda...',
+        gpsWaitingLog: 'GPS signal kutilmoqda...',
+        serverError: (code) => `Server xatosi: ${code}`,
+        noConnection: (msg) => 'Server bilan bog\'liqlik yo\'q: ' + msg,
+        gpsError: (msg) => 'GPS xatosi: ' + msg,
+        noGeo: 'Bu brauzer GPS ni qo\'llab-quvvatlamaydi!',
+        started: (id) => `Kuzatuv boshlandi: ${id}`,
+        stoppedLog: 'Kuzatuv to\'xtatildi.',
+      },
+      en: {
+        title: 'OQIM AI — GPS Tracker',
+        subtitle: 'Send your device\'s coordinates to the server in real time',
+        vehicleId: 'Vehicle ID',
+        vehiclePh: 'E.g. BUS-012',
+        status: 'Status',
+        stopped: 'Stopped',
+        running: 'Running',
+        lat: 'Latitude (Lat)',
+        lng: 'Longitude (Lng)',
+        speed: 'Speed',
+        sent: 'Sent',
+        sentCount: (n) => n + (n === 1 ? ' update' : ' updates'),
+        lastSent: 'Last sent',
+        waiting: 'Waiting...',
+        start: '▶ Start Tracking',
+        stop: '⏹ Stop',
+        ready: 'System ready. Press the start button.',
+        connected: '🟢 Connected to the server',
+        serverErrorPulse: '🔴 Server error',
+        cannotConnect: '🔴 Could not connect',
+        gpsDenied: '🔴 GPS permission denied',
+        gpsWaitingPulse: '📡 Waiting for GPS signal...',
+        gpsWaitingLog: 'Waiting for GPS signal...',
+        serverError: (code) => `Server error: ${code}`,
+        noConnection: (msg) => 'No connection to the server: ' + msg,
+        gpsError: (msg) => 'GPS error: ' + msg,
+        noGeo: 'This browser does not support GPS!',
+        started: (id) => `Tracking started: ${id}`,
+        stoppedLog: 'Tracking stopped.',
+      },
+    };
+    const LANG_KEY = 'oqim.lang';
+    const LOCALES = { uz: 'uz-UZ', en: 'en-GB' };
+
+    function initialLang() {
+      try {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (saved === 'uz' || saved === 'en') return saved;
+      } catch (e) { /* saqlash yopiq */ }
+      return (navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'uz';
+    }
+    let lang = initialLang();
+    const tr = (key, ...args) => {
+      const v = I18N[lang][key];
+      return typeof v === 'function' ? v(...args) : v;
+    };
+
+    // Holatga bog'liq matnlar (pulse yorlig'i) kalit sifatida saqlanadi — til almashganda qayta chiziladi
+    let pulseKey = 'waiting';
+    let pulseArgs = [];
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.title = tr('title');
+      document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tr(el.dataset.i18n); });
+      document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = tr(el.dataset.i18nPh); });
+      document.querySelectorAll('#langBox button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+      // dinamik elementlar: holat, tugma, pulse, yuborilganlar soni
+      document.getElementById('statusText').textContent = tr(tracking ? 'running' : 'stopped');
+      document.getElementById('toggleBtn').textContent = tr(tracking ? 'stop' : 'start');
+      document.getElementById('pulseLabel').textContent = tr(pulseKey, ...pulseArgs);
+      if (sentCount > 0) {
+        document.getElementById('sentCount').textContent = tr('sentCount', sentCount);
+        document.getElementById('lastSent').textContent = lastSentAt.toLocaleTimeString(LOCALES[lang]);
+      } else {
+        document.getElementById('sentCount').textContent = tr('sentCount', 0);
+      }
+    }
+
+    function setLang(l) {
+      lang = l;
+      try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* saqlash yopiq */ }
+      applyLang();
+    }
+
     const SERVER = window.location.origin;
     let tracking = false;
     let watchId = null;
@@ -247,12 +387,13 @@
     let sentCount = 0;
     let lastPosition = null;
     let lastSpeed = 0;
+    let lastSentAt = new Date();
 
     function log(msg, type = '') {
       const logEl = document.getElementById('log');
       const entry = document.createElement('div');
       entry.className = 'log-entry ' + type;
-      const time = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const time = new Date().toLocaleTimeString(LOCALES[lang], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       entry.textContent = `[${time}] ${msg}`;
       logEl.appendChild(entry);
       logEl.scrollTop = logEl.scrollHeight;
@@ -263,8 +404,9 @@
       document.getElementById('lngVal').textContent = lng.toFixed(6);
       document.getElementById('speedVal').textContent = `${speed.toFixed(1)} km/h`;
       sentCount++;
-      document.getElementById('sentCount').textContent = sentCount + ' ta';
-      document.getElementById('lastSent').textContent = new Date().toLocaleTimeString('uz-UZ');
+      lastSentAt = new Date();
+      document.getElementById('sentCount').textContent = tr('sentCount', sentCount);
+      document.getElementById('lastSent').textContent = lastSentAt.toLocaleTimeString(LOCALES[lang]);
     }
 
     async function sendPosition(lat, lng, speed, heading = 0) {
@@ -284,21 +426,22 @@
 
         if (res.ok) {
           updateUI(lat, lng, speed);
-          setPulse('active', '🟢 Server bilan ulangan');
+          setPulse('active', 'connected');
         } else {
-          log(`Server xatosi: ${res.status}`, 'err');
-          setPulse('error', '🔴 Server xatosi');
+          log(tr('serverError', res.status), 'err');
+          setPulse('error', 'serverErrorPulse');
         }
       } catch (e) {
-        log('Server bilan bog\'liqlik yo\'q: ' + e.message, 'err');
-        setPulse('error', '🔴 Ulanib bo\'lmadi');
+        log(tr('noConnection', e.message), 'err');
+        setPulse('error', 'cannotConnect');
       }
     }
 
-    function setPulse(state, label) {
+    function setPulse(state, key) {
       const dot = document.getElementById('pulseDot');
       dot.className = 'pulse-dot ' + state;
-      document.getElementById('pulseLabel').textContent = label;
+      pulseKey = key;
+      document.getElementById('pulseLabel').textContent = tr(key);
     }
 
     function onGpsSuccess(pos) {
@@ -312,8 +455,8 @@
     }
 
     function onGpsError(err) {
-      log('GPS xatosi: ' + err.message, 'err');
-      setPulse('error', '🔴 GPS ruxsat berilmadi');
+      log(tr('gpsError', err.message), 'err');
+      setPulse('error', 'gpsDenied');
     }
 
     function toggleTracking() {
@@ -326,20 +469,20 @@
 
     function startTracking() {
       if (!navigator.geolocation) {
-        log('Bu brauzer GPS ni qo\'llab-quvvatlamaydi!', 'err');
+        log(tr('noGeo'), 'err');
         return;
       }
 
       const vehicleId = document.getElementById('vehicleId').value.trim() || 'CAR-001';
-      log(`Kuzatuv boshlandi: ${vehicleId}`, 'ok');
+      log(tr('started', vehicleId), 'ok');
       tracking = true;
 
-      document.getElementById('toggleBtn').textContent = '⏹ To\'xtatish';
+      document.getElementById('toggleBtn').textContent = tr('stop');
       document.getElementById('toggleBtn').className = 'btn-toggle stop';
-      document.getElementById('statusText').textContent = 'Ishlayapti';
+      document.getElementById('statusText').textContent = tr('running');
       document.getElementById('vehicleId').disabled = true;
 
-      setPulse('active', '📡 GPS signali kutilmoqda...');
+      setPulse('active', 'gpsWaitingPulse');
 
       // GPS pozitsiyasini kuzatish
       watchId = navigator.geolocation.watchPosition(onGpsSuccess, onGpsError, {
@@ -354,7 +497,7 @@
           await sendPosition(lastPosition.lat, lastPosition.lng, lastPosition.speed, lastPosition.heading);
           log(`📍 ${lastPosition.lat.toFixed(5)}, ${lastPosition.lng.toFixed(5)} | ${lastPosition.speed.toFixed(1)} km/h`, 'ok');
         } else {
-          log('GPS signal kutilmoqda...', '');
+          log(tr('gpsWaitingLog'), '');
         }
       }, 3000);
     }
@@ -368,14 +511,21 @@
       watchId = null;
       intervalId = null;
 
-      document.getElementById('toggleBtn').textContent = '▶ Kuzatishni Boshlash';
+      document.getElementById('toggleBtn').textContent = tr('start');
       document.getElementById('toggleBtn').className = 'btn-toggle start';
-      document.getElementById('statusText').textContent = 'To\'xtatilgan';
+      document.getElementById('statusText').textContent = tr('stopped');
       document.getElementById('vehicleId').disabled = false;
 
-      setPulse('', 'Kutilmoqda...');
-      log('Kuzatuv to\'xtatildi.', 'err');
+      setPulse('', 'waiting');
+      log(tr('stoppedLog'), 'err');
     }
+
+    document.querySelectorAll('#langBox button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+    // boshqa tabda til o'zgarsa shu sahifa ham ergashadi
+    addEventListener('storage', (e) => {
+      if (e.key === LANG_KEY && (e.newValue === 'uz' || e.newValue === 'en')) { lang = e.newValue; applyLang(); }
+    });
+    applyLang();
   </script>
 </body>
 </html>

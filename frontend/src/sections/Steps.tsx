@@ -4,35 +4,13 @@ import { SectionTag } from '@/components/SectionTag'
 import { VizCluster, VizDecision, VizGps, VizSignal } from '@/components/StepViz'
 import { reveal, springSoft } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n/context'
 
-const STEPS = [
-  {
-    title: 'Ma’lumot',
-    text: 'Mashina va telefonlardan GPS koordinatalari keladi va OpenStreetMap’dagi Toshkent yo‘llariga bog‘lanadi.',
-    code: 'lat, lng → yo‘l segmenti',
-    Viz: VizGps,
-  },
-  {
-    title: 'Tahlil',
-    text: 'DBSCAN mashinalar zich to‘plangan joylarni topib, xaritada tirbandlik zonalarini belgilaydi.',
-    code: 'DBSCAN → zonalar',
-    Viz: VizCluster,
-  },
-  {
-    title: 'Qaror',
-    text: 'Har chorrahada DQN agenti navbatlarni ko‘rib, to‘rt harakat ichidan eng foydalisini tanlaydi.',
-    code: '[NS, EW, vaqt] → argmax Q',
-    Viz: VizDecision,
-  },
-  {
-    title: 'Ijro',
-    text: 'Svetofor fazasi almashadi. Tez yordam yo‘lga chiqsa, marshrut oldindan yashilga o‘tadi.',
-    code: 'faza ← qaror',
-    Viz: VizSignal,
-  },
-]
+// matnlar (sarlavha, izoh, kod) — i18n’dagi steps.items, shu tartibda
+const STEPS = [{ Viz: VizGps }, { Viz: VizCluster }, { Viz: VizDecision }, { Viz: VizSignal }]
 
 export function Steps() {
+  const t = useT()
   const list = useRef<HTMLOListElement>(null)
   const reduce = useReducedMotion()
   // oqim chizig‘i: ro‘yxat ekranga kirgandan o‘rtasigacha 0 → 1
@@ -47,11 +25,11 @@ export function Steps() {
   return (
     <section id="qanday" className="mx-auto max-w-[1200px] scroll-mt-16 px-5 py-20 md:px-8 md:py-28">
       <motion.div {...reveal} className="flex flex-col items-center text-center">
-        <SectionTag>Qanday ishlaydi</SectionTag>
+        <SectionTag>{t.steps.tag}</SectionTag>
         <h2 className="display mt-6 text-[clamp(36px,5.2vw,64px)]">
-          Mashinadan svetoforgacha —
+          {t.steps.titleLine1}
           <br />
-          <span className="accent">to‘rt qadam</span>
+          <span className="accent">{t.steps.titleAccent}</span>
         </h2>
       </motion.div>
 
@@ -73,7 +51,7 @@ export function Steps() {
           const on = i <= reached
           return (
             <motion.li
-              key={s.title}
+              key={i}
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '0px 0px -80px 0px' }}
@@ -99,11 +77,11 @@ export function Steps() {
                 <div className="h-[132px]">
                   <s.Viz on={on} />
                 </div>
-                <h3 className="mt-5 font-display text-[22px] font-bold tracking-[-0.025em]">{s.title}</h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-ash">{s.text}</p>
+                <h3 className="mt-5 font-display text-[22px] font-bold tracking-[-0.025em]">{t.steps.items[i].title}</h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-ash">{t.steps.items[i].text}</p>
                 {/* kod yorlig‘i kartaning pastiga yopishadi — kartalar teng balandlikda bo‘lganda bir chiziqda turadi */}
                 <div className="mt-auto pt-4">
-                  <code className="block w-fit rounded-full bg-white px-3 py-1.5 font-mono text-[11px] text-ink/70">{s.code}</code>
+                  <code className="block w-fit rounded-full bg-white px-3 py-1.5 font-mono text-[11px] text-ink/70">{t.steps.items[i].code}</code>
                 </div>
               </div>
             </motion.li>

@@ -19,7 +19,8 @@ Tuzilma `loyiha-shablon` dan olingan; qoidalar OQIM AI stekiga (Python + React) 
   `cd frontend && npm run lint && npm run build`, `docker build .` — hammasi o'tadi; GitHub CI, CodeQL, Scorecard yashil.
 - **Lokal:** backend `python run.py` → http://localhost:8000 (frontend build bo'lsa UI ham shu yerda);
   UI ishlab chiqish `cd frontend && npm run dev` → :5173 (`/api`, `/ws` proxy). Baza yo'q.
-- **Demo:** https://oqim.numbo.uz — Dokploy, Dockerfile build, `main` dan qo'lda qayta deploy (server tafsilotlari repoda yozilmaydi).
+- **Demo:** https://oqim.numbo.uz — Dokploy, Dockerfile build; `main` ga push bo'lganda GitHub webhook orqali avtomatik deploy
+  (boshqa branch rad etiladi; server tafsilotlari repoda yozilmaydi).
 
 ## Ish tartibi
 - Versiya: `version.md` (to'liq yozuv) + `CHANGELOG.md` (BITTA qisqa qator, ~200 belgi) + `CITATION.cff` `version`
