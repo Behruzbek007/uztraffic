@@ -31,7 +31,7 @@ websockets>=11.0.0         # uvicorn WebSocket (/ws/realtime)
 
 # Utilities
 python-dotenv>=1.0.0
-pyyaml>=6.0.0
+pyyaml>=6.0.4
 
 # Testing
 pytest>=7.4.0
