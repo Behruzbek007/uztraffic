@@ -11,7 +11,7 @@ Please **do not open a public issue** for security problems.
 
 Report privately through GitHub:
 **Security** tab → **Advisories** → **Report a vulnerability**
-([direct link](https://github.com/Kirito514/uztraffic/security/advisories/new)).
+([direct link](https://github.com/Behruzbek007/uztraffic/security/advisories/new)).
 
 Please include:
 
