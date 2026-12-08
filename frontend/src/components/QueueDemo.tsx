@@ -26,13 +26,19 @@ export function QueueDemo({ ai }: { ai: boolean }) {
   const inView = useInView(ref, { amount: 0.5 })
   const reduce = useReducedMotion()
   const [t, setT] = useState(0)
+  /* Rejim almashganda siklni noldan boshlash — effekt ichida setState o‘rniga
+     render vaqtida sozlash (React hujjatlaridagi pattern) */
+  const [prevAi, setPrevAi] = useState(ai)
+  if (prevAi !== ai) {
+    setPrevAi(ai)
+    setT(0)
+  }
 
   useEffect(() => {
     if (!inView || reduce) return
     const id = setInterval(() => setT((v) => v + 1), 1500)
     return () => clearInterval(id)
   }, [inView, reduce])
-  useEffect(() => setT(0), [ai])
 
   const seq = ai ? AI : FIXED
   const frame = seq[t % seq.length]

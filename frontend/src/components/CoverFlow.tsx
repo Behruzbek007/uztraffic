@@ -24,6 +24,9 @@ const CARD_W = 320
 const mod = (x: number, n: number) => ((x % n) + n) % n
 const ringOffset = (x: number, n: number) => mod(x + n / 2, n) - n / 2
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+/* Reaksiya kompilyatori qoidasi: render ichida bevosita nopok funksiya chaqirish mumkin emas —
+   performance.now()’ni modul darajasidagi yordamchi orqali chaqiramiz */
+const nowMs = () => performance.now()
 
 /* Cover Flow joylashuvi: markazdan uzoqlashgan karta kichrayadi, ichkariga suriladi,
    3D’da tashqariga buriladi va chekkada to‘liq shaffof bo‘ladi (halqadan o‘tish ko‘rinmaydi) */
@@ -51,7 +54,7 @@ export function CoverFlow({ items, start = 2 }: { items: Feature[]; start?: numb
   /* target — chegarasiz pozitsiya (halqada istalgan aylanish) */
   const animateTo = (target: number, velocity = 0) => {
     anim.current?.stop()
-    lastInput.current = performance.now()
+    lastInput.current = nowMs()
     anim.current = animate(pos, target, reduce ? { duration: 0 } : velocity ? { ...springMomentum, velocity } : spring)
   }
   const step = (dir: number) => animateTo(Math.round(pos.get()) + dir)
@@ -59,17 +62,22 @@ export function CoverFlow({ items, start = 2 }: { items: Feature[]; start?: numb
 
   /* --- avtomatik aylanish: kursor ustida, surish, fokus yoki ekrandan tashqarida bo‘lsa taymer to‘xtaydi
          (vaqt “muzlaydi”, keyin qolgan joydan davom etadi — progress chizig‘i sakramaydi) --- */
-  const lastInput = useRef(performance.now())
+  const lastInput = useRef(0)
+  const drag = useRef<{ id: number; x0: number; p0: number; hist: { x: number; t: number }[]; moved: boolean } | null>(null)
   const hovering = useRef(false)
   const focused = useRef(false)
   const inView = useRef(false)
+  /* Boshlang‘ich vaqt belgisi renderda emas, mount effektida olinadi */
+  useEffect(() => {
+    lastInput.current = nowMs()
+  }, [])
   useEffect(() => {
     if (reduce) return
     const el = track.current
     const io = new IntersectionObserver(([e]) => (inView.current = e.isIntersecting), { threshold: 0.4 })
     if (el) io.observe(el)
     let raf = 0
-    let prev = performance.now()
+    let prev = nowMs()
     const loop = (now: number) => {
       const dt = now - prev
       prev = now
@@ -87,8 +95,6 @@ export function CoverFlow({ items, start = 2 }: { items: Feature[]; start?: numb
   }, [reduce]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /* --- to‘g‘ridan-to‘g‘ri boshqaruv: 1:1 kuzatish, inersiya, tezlikni uzatish --- */
-  const drag = useRef<{ id: number; x0: number; p0: number; hist: { x: number; t: number }[]; moved: boolean } | null>(null)
-
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return
     anim.current?.stop() // harakatdagi kartani istalgan payt ushlash mumkin — joriy qiymatdan davom etadi
