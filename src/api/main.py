@@ -62,7 +62,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title="OQIM — Aqlli svetofor API",
     description="Toshkent markazi simulyatsiyasi: DQN svetoforlar, tez yordam, tirbandlik zonalari",
-    version="3.1.0",
+    version="3.2.0",
     lifespan=lifespan,
 )
 

@@ -3,6 +3,17 @@
 > Versiya to'rt joyda: shu fayl (to'liq yozuv), `CHANGELOG.md` (bitta qisqa qator), `CITATION.cff` (`version`)
 > va `src/api/main.py` (`FastAPI(version=…)`). Yangi yozuvdan oldin eng yuqori raqamni tekshiring.
 
+## v3.2.0 — 2026-12-08 — Qum va Grafit xarita uslublari, bog'liqliklar yangilandi
+
+- Jonli xarita: rang tokenlaridan quriladigan "Qum" (och) va "Grafit" (to'q) uslublari; 24-noyabrdagi ish
+  `feat/landing-react` branch'ida qolib ketgan edi, `main` ga ko'chirildi (asl muallif va sana saqlangan).
+- Bog'liqliklar (Dependabot): GitHub Actions (checkout/setup-python/setup-node/upload-artifact v7, CodeQL v4),
+  npm minor guruhi, globals 17, motion 15 (brauzerda sinalgan); paho-mqtt, pytest-asyncio, httpx pastki chegarasi.
+- Yopildi: Vite 8 (Tailwind plagini qo'llamaydi), eslint-plugin-react-hooks 7 (7 ta lint xatosi → #42),
+  python-dotenv va sqlalchemy (ishlatilmaydi → #28).
+- Dependabot: oyiga bir marta, har ekotizim uchun bitta guruh (major alohida).
+- Repo `Behruzbek007` akkauntiga ko'chirildi; eski tarixdagi `feat/landing-react` branch'i GitHub'dan olib tashlanadi.
+
 ## v3.1.0 — 2026-12-07 — Ochiq kod, Docker/demo, yagona UI, loyiha-shablon tuzilmasi
 
 **Ochiq kod:**

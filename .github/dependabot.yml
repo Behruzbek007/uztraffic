@@ -1,33 +1,49 @@
+# Oyiga bir marta, har ekotizim uchun bitta guruh: tarix Dependabot commitlari bilan to'lib ketmasin.
+# Major yangilanishlar alohida guruhda — ular ko'pincha kod o'zgarishini talab qiladi (Vite 8, react-hooks 7).
 version: 2
 updates:
   - package-ecosystem: pip
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
-      python-minor:
+      pip:
+        patterns: ["*"]
         update-types: [minor, patch]
+      pip-major:
+        patterns: ["*"]
+        update-types: [major]
 
   - package-ecosystem: npm
     directory: /frontend
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
-      npm-minor:
+      npm:
+        patterns: ["*"]
         update-types: [minor, patch]
+      npm-major:
+        patterns: ["*"]
+        update-types: [major]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: monthly
+    groups:
+      docker:
+        patterns: ["*"]
     ignore:
-      # Python and Node versions are pinned on purpose (CI tests 3.11-3.13, Node 20);
-      # move them deliberately, together with the CI matrix.
+      # Python va Node versiyalari ataylab qotirilgan (CI 3.11-3.13, Node 20);
+      # ular CI matritsasi bilan birga, qo'lda ko'tariladi.
       - dependency-name: python
         versions: [">=3.13"]
       - dependency-name: node
