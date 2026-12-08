@@ -27,7 +27,7 @@ paho-mqtt>=2.2.0
 
 # Async
 asyncio-mqtt>=0.16.0
-websockets>=11.0.0         # uvicorn WebSocket (/ws/realtime)
+websockets>=17.4         # uvicorn WebSocket (/ws/realtime)
 
 # Utilities
 python-dotenv>=1.0.0
