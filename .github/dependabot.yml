@@ -25,9 +25,11 @@ updates:
       npm:
         patterns: ["*"]
         update-types: [minor, patch]
-      npm-major:
-        patterns: ["*"]
-        update-types: [major]
+    ignore:
+      # Major ko'chishlar (Vite, TypeScript, ESLint, MapLibre) bir-biriga bog'liq va kod o'zgarishini
+      # talab qiladi — avtomatik PR o'rniga issue'da rejali qilinadi.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
