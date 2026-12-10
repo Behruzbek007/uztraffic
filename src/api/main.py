@@ -86,9 +86,9 @@ for _sub in ("_app", "photos", "brand", "city"):
 # ──────────────────────────────────────────
 class VehiclePosition(BaseModel):
     vehicle_id: str
-    latitude: float
-    longitude: float
-    speed: float          # km/soat
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    speed: float = Field(ge=0)          # km/soat
     heading: float = 0.0
 
 

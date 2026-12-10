@@ -57,8 +57,16 @@ type Event = { id: string; t: string; kind: 'phase'|'zone'|'emergency'|'mode'|'g
 | POST | `/api/mode` | body `{ mode: 'ai' \| 'fixed' }` → `{ mode }` |
 | POST | `/api/emergency/route` | body `{ from: [lat,lng], to: [lat,lng] }` → `Emergency` (eng qisqa yo‘l, yo‘ldagi chorrahalar oldindan yashil) |
 | DELETE | `/api/emergency` | tez yordamni bekor qilish → `{ ok: true }` |
-| POST | `/api/vehicles/update` | (mavjud) telefon GPS’i — xaritada haqiqiy mashina sifatida chiqadi |
+| POST | `/api/vehicles/update` | GPS vehicle update; returns `{ status, vehicle_id }` |
+| GET | `/api/traffic/clusters` | Returns `{ clusters: [...] }` with traffic cluster details |
+### Vehicle update validation
 
+`POST /api/vehicles/update` accepts `vehicle_id`, `latitude`, `longitude`, `speed`, and optional `heading`.
+
+- `latitude`: between -90 and 90
+- `longitude`: between -180 and 180
+- `speed`: greater than or equal to 0
+- Missing required fields or invalid values return HTTP 422.
 ## Halollik qoidalari
 - Hamma raqam simulyatsiyadan keladi; “real Toshkent trafigi” deb da’vo qilinmaydi.
 - `avgWaitAi` va `avgWaitFixed` — **bir xil kelish oqimida** parallel yuritilgan ikki soya simulyatsiyadan (adolatli taqqoslash).
