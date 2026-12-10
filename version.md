@@ -3,6 +3,12 @@
 > Versiya to'rt joyda: shu fayl (to'liq yozuv), `CHANGELOG.md` (bitta qisqa qator), `CITATION.cff` (`version`)
 > va `src/api/main.py` (`FastAPI(version=…)`). Yangi yozuvdan oldin eng yuqori raqamni tekshiring.
 
+## v3.3.1 — 2026-12-10 — Havola ulashilganda rasm va halol tavsif
+
+- `index.html`ga Open Graph va Twitter teglari: LinkedIn, Telegram, X havolani rasm (`/brand/og.jpg`, 1200×630,
+  jonli xarita + OSM atributsiyasi) va inglizcha tavsif bilan ko'rsatadi. Avval LinkedIn Featured'da rasmsiz chiqardi.
+- `meta description` halol qilindi: "GPS bilan real vaqtda boshqaruvchi tizim" emas, simulyatsiyadagi tadqiqot prototipi.
+
 ## v3.3.0 — 2026-12-08 — Inglizcha interfeys
 
 - Landing, dashboard va `/gps` ikki tilda: o'zbekcha (standart) va inglizcha. Bog'liqliksiz tiplangan lug'at
