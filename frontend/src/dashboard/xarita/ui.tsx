@@ -21,20 +21,30 @@ export function LevelChip({ level, tone = 'light', className }: { level: Level; 
   )
 }
 
-/* Bu sahifadagi raqamlar o‘lchov emasligini doim ko‘rsatib turamiz */
-export function SampleBadge({ tone = 'light' }: { tone?: Tone }) {
-  const t = useT()
+function Badge({ tone, dot, title, label }: { tone: Tone; dot: string; title: string; label: string }) {
   return (
     <span
-      title={t.sample.tip}
+      title={title}
       className={cn(
         'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium',
         tone === 'light' ? 'bg-white/90 text-ink/70 ring-1 ring-black/5' : 'bg-white/8 text-krem/70 ring-1 ring-white/10',
       )}
     >
-      <span className="size-1.5 rounded-full bg-signal-amber" /> {t.sample.badge}
+      <span className={cn('size-1.5 rounded-full', dot)} /> {label}
     </span>
   )
+}
+
+/* Bu sahifadagi raqamlar o‘lchov emasligini doim ko‘rsatib turamiz */
+export function SampleBadge({ tone = 'light' }: { tone?: Tone }) {
+  const t = useT()
+  return <Badge tone={tone} dot="bg-signal-amber" title={t.sample.tip} label={t.sample.badge} />
+}
+
+/* Serverdagi simulyatsiyadan kelayotgan raqamlar; aloqa uzilsa — oxirgi olingan qiymatlar ekani ko‘rinadi */
+export function LiveBadge({ tone = 'light', offline }: { tone?: Tone; offline: boolean }) {
+  const t = useT()
+  return <Badge tone={tone} dot={offline ? 'bg-signal-red' : 'bg-signal-green'} title={t.live.tip} label={offline ? t.live.offline : t.live.badge} />
 }
 
 /* AI / Fiks: segment boshqaruvi, tanlov ostidagi pill sirpanadi (hozircha faqat ko‘rinish) */

@@ -2,27 +2,64 @@ import { Icon } from '@iconify/react'
 import { cn } from '@/lib/utils'
 import { useTone } from '../chorrahalar/shared'
 import { DivergingBars, Legend, LineChart, type Series } from './charts'
-import { avg, BY_SPOT, HOURLY, SERIES } from './data'
+import type { Comparison } from './useComparison'
 import { useT } from '@/i18n/context'
 
+const COLORS = {
+  ai: { light: '#d9714a', dark: '#d9714a' },
+  fixed: { light: '#2a78d6', dark: '#3987e5' },
+} as const
+
+const round1 = (v: number) => Math.round(v * 10) / 10
+const clock = (ms: number) => {
+  const d = new Date(ms)
+  return [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':')
+}
+
 /* AI tahlil — hisobot: “AI foyda beryaptimi?” degan savolga bitta sahifada javob —
-   ko‘rsatkichlar, sutka davomida kutish vaqti va chorrahalar kesimidagi farq. */
-export function TahlilReport() {
+   ko‘rsatkichlar, vaqt bo‘yicha kutish va chorrahalar kesimidagi farq. Hammasi serverdagi
+   simulyatsiyadan; fiks taymer yutgan joylar ham yashirilmaydi. */
+export function TahlilReport({ data, offline }: { data: Comparison | null; offline: boolean }) {
   const t = useTone()
   const tr = useT()
+  const a = tr.analytics
   const series: Series[] = [
-    { key: 'ai', label: tr.mode.ai, color: t.dark ? SERIES.ai.dark : SERIES.ai.light },
-    { key: 'fixed', label: tr.mode.fixed, color: t.dark ? SERIES.fixed.dark : SERIES.fixed.light },
+    { key: 'ai', label: tr.mode.ai, color: t.dark ? COLORS.ai.dark : COLORS.ai.light },
+    { key: 'fixed', label: tr.mode.fixed, color: t.dark ? COLORS.fixed.dark : COLORS.fixed.light },
   ]
-  const ai = avg('ai')
-  const fixed = avg('fixed')
-  const diff = Math.round((ai - fixed) * 10) / 10
-  const wins = BY_SPOT.filter((r) => r.diff < 0).length
+
+  if (!data) {
+    return (
+      <div className={cn('grid min-h-[40svh] place-items-center rounded-[24px] p-8 text-center', t.card)} role="status">
+        <div className="max-w-[46ch]">
+          <Icon icon={offline ? 'tabler:plug-connected-x' : 'tabler:loader-2'} className={cn('mx-auto size-7', t.muted, !offline && 'motion-safe:animate-spin')} />
+          <p className="mt-3 text-[15px] font-semibold">{offline ? a.offlineTitle : a.loading}</p>
+          {offline && <p className={cn('mt-1 text-[13px]', t.muted)}>{a.offlineDesc}</p>}
+        </div>
+      </div>
+    )
+  }
+
+  const { ai, fixed } = data
+  const diff = ai !== null && fixed !== null ? round1(ai - fixed) : null
+  const percent = diff !== null && fixed ? Math.round((Math.abs(diff) / fixed) * 100) : 0
+  const spots = data.intersections
+    .flatMap((r) => (r.ai !== null && r.fixed !== null ? [{ ...r, ai: r.ai, fixed: r.fixed, diff: round1(r.ai - r.fixed) }] : []))
+    .sort((x, y) => x.diff - y.diff)
+  const wins = spots.filter((r) => r.diff < 0).length
+  const rows = data.points.map((p) => ({ at: Date.parse(p.t), ai: p.ai, fixed: p.fixed }))
+  const seconds = (v: number | null) => (v === null ? '—' : `${v.toFixed(1)} s`)
+
   const kpis = [
-    { label: tr.analytics.aiAvg, value: `${ai} s`, dot: series[0].color },
-    { label: tr.analytics.fixedAvg, value: `${fixed} s`, dot: series[1].color },
-    { label: tr.analytics.diff, value: `${diff > 0 ? '+' : ''}${diff} s`, icon: diff <= 0 ? 'tabler:trending-down' : 'tabler:trending-up', hint: diff <= 0 ? tr.analytics.aiFaster : tr.analytics.fixedFaster },
-    { label: tr.analytics.wins, value: `${wins} / ${BY_SPOT.length}`, icon: 'tabler:traffic-lights' },
+    { label: a.aiAvg, value: seconds(ai), dot: series[0].color },
+    { label: a.fixedAvg, value: seconds(fixed), dot: series[1].color },
+    {
+      label: a.diff,
+      value: diff === null ? '—' : `${diff > 0 ? '+' : diff < 0 ? '−' : ''}${Math.abs(diff).toFixed(1)} s`,
+      icon: diff !== null && diff > 0 ? 'tabler:trending-up' : 'tabler:trending-down',
+      hint: !diff ? undefined : `${diff < 0 ? a.aiFaster : a.fixedFaster} · ${percent}%`,
+    },
+    { label: a.wins, value: spots.length ? `${wins} / ${spots.length}` : '—', icon: 'tabler:traffic-lights' },
   ]
 
   return (
@@ -43,23 +80,34 @@ export function TahlilReport() {
 
       <section className={cn('rounded-[24px] p-5', t.card)}>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-[15px] font-semibold">{tr.analytics.hourlyTitle}</h2>
+          <div>
+            <h2 className="text-[15px] font-semibold">{a.timelineTitle}</h2>
+            <p className={cn('mt-0.5 text-[12.5px]', t.muted)}>{a.timelineDesc(Math.round(data.window / 60))}</p>
+          </div>
           <Legend series={series} />
         </div>
-        <LineChart rows={HOURLY} x="h" series={series} xLabel={(h) => `${String(h).padStart(2, '0')}:00`} unit="s" />
+        {rows.length > 1 ? (
+          <LineChart rows={rows} x="at" series={series} xLabel={clock} unit="s" />
+        ) : (
+          <p className={cn('grid h-[220px] place-items-center text-[13px]', t.muted)}>{a.collecting}</p>
+        )}
       </section>
 
       <section className={cn('rounded-[24px] p-5', t.card)}>
         <div className="mb-3">
-          <h2 className="text-[15px] font-semibold">{tr.analytics.bySpotTitle}</h2>
-          <p className={cn('mt-0.5 text-[12.5px]', t.muted)}>{tr.analytics.bySpotDesc}</p>
+          <h2 className="text-[15px] font-semibold">{a.bySpotTitle}</h2>
+          <p className={cn('mt-0.5 text-[12.5px]', t.muted)}>{a.bySpotDesc}</p>
         </div>
-        <DivergingBars
-          rows={BY_SPOT.map((r) => ({ label: r.name, value: r.diff, detail: tr.analytics.detail(r.ai, r.fixed) }))}
-          neg={series[0]}
-          pos={series[1]}
-          unit="s"
-        />
+        {spots.length > 0 ? (
+          <DivergingBars
+            rows={spots.map((r) => ({ label: r.name, value: r.diff, detail: a.detail(r.ai, r.fixed) }))}
+            neg={series[0]}
+            pos={series[1]}
+            unit="s"
+          />
+        ) : (
+          <p className={cn('grid h-[120px] place-items-center text-[13px]', t.muted)}>{a.collecting}</p>
+        )}
       </section>
     </div>
   )

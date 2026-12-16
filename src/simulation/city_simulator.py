@@ -39,6 +39,8 @@ QUEUE_ZONE_M = 250.0        # navbat sanaladigan masofa
 QUEUE_SPEED_MS = 2.0        # bundan sekin mashina "kutmoqda" hisoblanadi
 YELLOW_CLEAR_M = 15.0       # sariqda to'xtash chizig'iga shundan yaqin mashina o'tib ketadi
 HISTORY_S = 900             # chorraha tarixi: 15 daqiqa
+COMPARE_EVERY_S = 30.0      # AI/fiks solishtirish grafigi uchun nuqta oralig'i
+COMPARE_KEPT = 240          # 2 soat
 EVENTS_KEPT = 20
 PREEMPT_AHEAD_S = 30.0      # tez yordam yetib kelishidan shuncha oldin yashil
 AMBULANCE_SPEED_MS = 60 / 3.6
@@ -153,6 +155,8 @@ class CitySimulator:
         self.gps: Dict[str, dict] = {}
         self.zones: List[dict] = []
         self._zone_alerts: Dict[str, float] = {}
+        self._compare_points: Deque[dict] = deque(maxlen=COMPARE_KEPT)
+        self._next_compare = COMPARE_EVERY_S
 
         self.intersections: List[Intersection] = []
         self._approach: Dict[Tuple[str, str], Tuple[Intersection, str]] = {}
@@ -219,6 +223,11 @@ class CitySimulator:
                 it.served.popleft()
             it.history.append((self.clock, _now_iso(), it.queue["NS"], it.queue["EW"],
                                round(it.wait, 1), it.action, it.controller.phase))
+
+        if self.clock >= self._next_compare:
+            self._next_compare += COMPARE_EVERY_S
+            ai, fixed = self.comparison()
+            self._compare_points.append({"t": _now_iso(), "ai": round(ai, 1), "fixed": round(fixed, 1)})
 
         self._update_zones()
         self._expire_gps()
@@ -468,6 +477,29 @@ class CitySimulator:
         ai = [w for it in self.intersections for w in it.shadow_ai.wait_samples(self.clock)]
         fixed = [w for it in self.intersections for w in it.shadow_fixed.wait_samples(self.clock)]
         return _mean(ai), _mean(fixed)
+
+    def comparison_report(self) -> dict:
+        """
+        AI tahlil sahifasi uchun: umumiy, vaqt bo'yicha va har chorrahadagi soya natijalari.
+        Oynada mashina bo'lmagan boshqaruvchi — None (0 s kutish bilan adashtirilmasin).
+        """
+        def wait(model: QueueModel) -> Optional[float]:
+            samples = list(model.wait_samples(self.clock))
+            return round(_mean(samples), 1) if samples else None
+
+        rows = [{"id": it.id, "name": it.name, "ai": wait(it.shadow_ai), "fixed": wait(it.shadow_fixed)}
+                for it in self.intersections]
+        has_data = any(r["ai"] is not None for r in rows)
+        ai, fixed = self.comparison()
+        return {
+            "t": _now_iso(),
+            "elapsed": round(self.clock),
+            "window": round(WAIT_WINDOW_S),
+            "ai": round(ai, 1) if has_data else None,
+            "fixed": round(fixed, 1) if has_data else None,
+            "points": list(self._compare_points),
+            "intersections": rows,
+        }
 
     def _build_snapshot(self) -> dict:
         speeds = [v.speed for v in self.vehicles]

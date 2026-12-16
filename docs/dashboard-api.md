@@ -54,11 +54,28 @@ type Event = { id: string; t: string; kind: 'phase'|'zone'|'emergency'|'mode'|'g
 | GET | `/api/state` | `Snapshot` (WebSocket bilan bir xil) |
 | GET | `/api/roads` | GeoJSON `FeatureCollection` — ko‘chalar `LineString`, `properties: { highway, name }` |
 | GET | `/api/intersections/{id}/history?minutes=10` | `{ points: { t, queueNs, queueEw, wait, action, phase }[] }` |
+| GET | `/api/comparison` | `Comparison` — AI va fiks taymer solishtiruvi (pastda) |
 | POST | `/api/mode` | body `{ mode: 'ai' \| 'fixed' }` → `{ mode }` |
 | POST | `/api/emergency/route` | body `{ from: [lat,lng], to: [lat,lng] }` → `Emergency` (eng qisqa yo‘l, yo‘ldagi chorrahalar oldindan yashil) |
 | DELETE | `/api/emergency` | tez yordamni bekor qilish → `{ ok: true }` |
 | POST | `/api/vehicles/update` | GPS vehicle update; returns `{ status, vehicle_id }` |
 | GET | `/api/traffic/clusters` | Returns `{ clusters: [...] }` with traffic cluster details |
+
+### Comparison
+
+“AI tahlil” sahifasi shu javobdan quriladi. Kutish vaqtlari `avgWaitAi` / `avgWaitFixed` bilan bir xil soya simulyatsiyalaridan.
+
+```ts
+type Comparison = {
+  t: string                    // server vaqti
+  elapsed: number              // s — simulyatsiya boshlanganidan beri
+  window: number               // s — o‘rtacha kutish oynasi (300)
+  ai: number | null            // s; hali mashina o‘tmagan bo‘lsa null
+  fixed: number | null
+  points: { t: string; ai: number; fixed: number }[]   // har 30 s, oxirgi 2 soat
+  intersections: { id: string; name: string; ai: number | null; fixed: number | null }[]  // oynada mashina bo‘lmasa null
+}
+```
 
 ### Vehicle update validation
 

@@ -297,6 +297,28 @@ def test_fair_comparison():
     print("✅ Adolatli taqqoslash testi muvaffaqiyatli")
 
 
+def test_comparison_report():
+    """AI tahlil ma'lumoti: snapshot bilan bir xil raqam, har 30 s nuqta, bo'sh chorraha — None"""
+    from src.simulation.city_simulator import COMPARE_EVERY_S, CitySimulator
+
+    simulator = CitySimulator(vehicle_count=150, seed=3)
+    start = simulator.comparison_report()
+    assert start["points"] == [] and start["ai"] is None and start["fixed"] is None
+    assert all(r["ai"] is None for r in start["intersections"])
+
+    for _ in range(95):
+        snapshot = simulator.step()
+    report = simulator.comparison_report()
+    assert report["elapsed"] == 95 and len(report["points"]) == 95 // int(COMPARE_EVERY_S)
+    assert report["ai"] == snapshot["stats"]["avgWaitAi"]
+    assert report["fixed"] == snapshot["stats"]["avgWaitFixed"]
+    assert [r["id"] for r in report["intersections"]] == [i["id"] for i in snapshot["intersections"]]
+    for r in report["intersections"]:
+        assert (r["ai"] is None) == (r["fixed"] is None)
+
+    print("✅ Solishtirish hisoboti testi muvaffaqiyatli")
+
+
 def test_api_mode_and_emergency():
     """REST: /api/state, /api/mode, /api/emergency/route, /api/roads, tarix"""
     from fastapi.testclient import TestClient
@@ -326,6 +348,10 @@ def test_api_mode_and_emergency():
         assert client.get("/api/state").json()["emergency"] is None
         far = client.post("/api/emergency/route", json={"from": [41.0, 69.0], "to": [41.3, 69.27]})
         assert far.status_code == 422
+
+        comparison = client.get("/api/comparison").json()
+        assert set(comparison) == {"t", "elapsed", "window", "ai", "fixed", "points", "intersections"}
+        assert len(comparison["intersections"]) == len(state["intersections"])
 
         roads = client.get("/api/roads").json()
         assert roads["type"] == "FeatureCollection" and roads["features"]
@@ -436,6 +462,7 @@ def run_all_tests():
         test_dqn_beats_fixed_on_shared_demand,
         test_snapshot_schema,
         test_fair_comparison,
+        test_comparison_report,
         test_api_mode_and_emergency,
         test_api_vehicle_update_and_clusters,
         test_pages_single_ui,

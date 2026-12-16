@@ -169,6 +169,7 @@ export function DivergingBars({
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
   const label = Math.min(220, width * 0.38)
+  const chars = Math.max(8, Math.min(34, Math.floor((label - 10) / 6.6))) // 12 px matnda o‘rtacha harf eni
   const row = 26
   const iw = width - label - 16
   const max = Math.max(...rows.map((r) => Math.abs(r.value)), 1)
@@ -198,12 +199,12 @@ export function DivergingBars({
             <g key={r.label} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}>
               <rect x={0} y={y - 2} width={width} height={row} fill={hover === i ? (t.dark ? 'rgba(255,255,255,0.04)' : 'rgba(12,11,10,0.03)') : 'transparent'} />
               <text x={label - 10} y={y + 10} dy="0.32em" textAnchor="end" fontSize="12" fill={ink}>
-                {r.label.length > 30 ? `${r.label.slice(0, 29)}…` : r.label}
+                {r.label.length > chars ? `${r.label.slice(0, chars - 1).trimEnd()}…` : r.label}
               </text>
               <rect x={x} y={y + 3} width={Math.max(w, 2)} height={14} rx={4} fill={s.color} />
               <text x={r.value < 0 ? x - 6 : x + w + 6} y={y + 10} dy="0.32em" textAnchor={r.value < 0 ? 'end' : 'start'} fontSize="11.5" fontWeight="600" fill={ink}>
-                {r.value > 0 ? '+' : ''}
-                {r.value} {unit}
+                {r.value > 0 ? '+' : r.value < 0 ? '−' : ''}
+                {Math.abs(r.value).toFixed(1)} {unit}
               </text>
             </g>
           )

@@ -164,6 +164,12 @@ async def get_history(intersection_id: str, minutes: float = Query(10, gt=0, le=
     return {"points": simulator.history(intersection_id, minutes)}
 
 
+@app.get("/api/comparison")
+async def get_comparison():
+    """DQN va fiks taymer: bir xil kelish oqimidagi soya simulyatsiyalari natijasi."""
+    return simulator.comparison_report()
+
+
 @app.post("/api/mode")
 async def set_mode(request: ModeRequest):
     simulator.set_mode(request.mode)
