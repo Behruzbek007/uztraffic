@@ -153,7 +153,7 @@ that the `/gps` page needs HTTPS because browsers only share location over secur
 
 ```bash
 pip install ruff
-python -m pytest tests          # 16 tests, about 1 minute
+python -m pytest tests          # 17 tests, about 1 minute
 ruff check src scripts tests run.py
 cd frontend && npm run lint
 ```

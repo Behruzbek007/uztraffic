@@ -3,6 +3,21 @@
 > Versiya to'rt joyda: shu fayl (to'liq yozuv), `CHANGELOG.md` (bitta qisqa qator), `CITATION.cff` (`version`)
 > va `src/api/main.py` (`FastAPI(version=…)`). Yangi yozuvdan oldin eng yuqori raqamni tekshiring.
 
+## v3.4.0 — 2026-12-16 — DQN qayta o'qitildi, AI tahlil jonli natijada
+
+**DQN:**
+- Agent server ishlatadigan svetofor modelida o'qitiladi (faza almashishda 5 s yo'qotish, 90 s cheklov); kelish oqimining
+  yarmi simulyatordan yozilgan, yarmi Poisson. Holat 3 → 4 kirish (joriy faza qo'shildi), eski og'irliklar rad etiladi.
+- Ortiqcha navbat mukofoti, double Q-learning, target har 200 qarorda, validatsiyada tanlash; 10 ta mustaqil o'qitish.
+- `scripts/evaluate_dqn.py` — bir xil oqimda DQN, fiks taymer va oddiy qoidalar.
+
+**Natija (halol):** 30 ta yangi seed (1000–1029): DQN 8.1 s, fiks 30/30 14.6 s (−44.7%), "uzun navbat birinchi" qoidasi
+8.0 s — foyda o'rganishdan emas, navbatni ko'rishdan; simulyatordagi yuklama yengil. Avvalgi model ~17% yomon edi.
+
+**Dashboard:**
+- AI tahlil sahifasi `GET /api/comparison` dan jonli ishlaydi (namunaviy raqamlar olib tashlandi); xarita va Chorrahalar
+  sahifalari hali namunaviy ma'lumotda.
+
 ## v3.3.1 — 2026-12-10 — Havola ulashilganda rasm va halol tavsif
 
 - `index.html`ga Open Graph va Twitter teglari: LinkedIn, Telegram, X havolani rasm (`/brand/og.jpg`, 1200×630,
