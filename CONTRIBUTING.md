@@ -39,11 +39,11 @@ CI runs the same checks on Python 3.11, 3.12 and 3.13.
 
 ## Where help is most useful
 
-- **Make the DQN beat fixed-time control in the city simulator.** The current policy is
-  trained on a single, heavily loaded intersection and is about 17% worse than a fixed
-  30/30 s timer in the network simulation (see [Results](README.md#results)). Training on
-  the simulator's own demand, or with an actuated or max-pressure baseline, is the most
-  valuable contribution.
+- **Make the DQN beat simple adaptive rules in the city simulator.** It now beats the fixed
+  30/30 s timer by about 45%, but only matches a longest-queue-first rule (see
+  [Results](README.md#results)). Heavier or time-varying demand and coordination between
+  neighbouring intersections are where learning could add something; measure with
+  `scripts/evaluate_dqn.py`.
 - Replace the sample data still used on some dashboard pages with live API data.
 - Increase test coverage of `src/services/` and `src/ai/`.
 - Gradually enable stricter `ruff` rules (see `ruff.toml`).

@@ -66,7 +66,7 @@ export const uz = {
     more: (title: string) => `${title} — batafsil`,
     // tartib features.ts dagi FEATURE_IMGS bilan bir xil
     items: [
-      { title: 'Aqlli svetofor', chip: 'DQN', text: 'Neyron tarmoq navbatni ko‘rib, yashil chiroq qancha yonishini o‘zi tanlaydi.', meta: ['3 kirish', '4 harakat'] as [string, string], alt: 'Tunda yashil yongan svetofor' },
+      { title: 'Aqlli svetofor', chip: 'DQN', text: 'Neyron tarmoq navbatni ko‘rib, yashil chiroq qancha yonishini o‘zi tanlaydi.', meta: ['4 kirish', '4 harakat'] as [string, string], alt: 'Tunda yashil yongan svetofor' },
       { title: 'Chorraha tahlili', chip: 'Jonli', planned: true, text: 'Har yo‘nalishdagi navbat va kutish vaqti har 2 soniyada yangilanadi.', meta: ['NS · EW', '2 s'] as [string, string], alt: 'Gavjum chorraha tepadan' },
       { title: 'Tirbandlik zonalari', chip: 'DBSCAN', text: 'Zichlikka asoslangan klasterlash xaritada tirbandlik o‘choqlarini topadi.', meta: ['Klasterlar', 'Shovqin filtri'] as [string, string], alt: 'Tungi shahar yo‘llari tepadan' },
       { title: 'Yashil to‘lqin', chip: 'Tez yordam', text: 'Marshrutdagi svetoforlar mashina yetib kelishidan 30 soniya oldin yashilga o‘tadi.', meta: ['30 s oldin', 'Ustuvorlik'] as [string, string], alt: 'Chiroqlari yongan tez yordam mashinasi' },
@@ -115,7 +115,7 @@ export const uz = {
     items: [
       { title: 'Ma’lumot', text: 'Mashina va telefonlardan GPS koordinatalari keladi va OpenStreetMap’dagi Toshkent yo‘llariga bog‘lanadi.', code: 'lat, lng → yo‘l segmenti' },
       { title: 'Tahlil', text: 'DBSCAN mashinalar zich to‘plangan joylarni topib, xaritada tirbandlik zonalarini belgilaydi.', code: 'DBSCAN → zonalar' },
-      { title: 'Qaror', text: 'Har chorrahada DQN agenti navbatlarni ko‘rib, to‘rt harakat ichidan eng foydalisini tanlaydi.', code: '[NS, EW, vaqt] → argmax Q' },
+      { title: 'Qaror', text: 'Har chorrahada DQN agenti navbatlarni ko‘rib, to‘rt harakat ichidan eng foydalisini tanlaydi.', code: '[NS, EW, faza] → argmax Q' },
       { title: 'Ijro', text: 'Svetofor fazasi almashadi. Tez yordam yo‘lga chiqsa, marshrut oldindan yashilga o‘tadi.', code: 'faza ← qaror' },
     ],
   },

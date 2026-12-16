@@ -42,7 +42,7 @@ better, and builds the tooling to test that question honestly.
 
 | | |
 |---|---|
-| **DQN signal control** | A 3→128→128→64→4 network picks one of four phases (N–S or E–W, 15 s or 30 s green). Trained with PyTorch (`scripts/train_dqn.py`), served in pure NumPy (`src/ai/dqn_policy.py`), so the server does not need PyTorch. |
+| **DQN signal control** | A 4→128→128→64→4 network picks one of four phases (N–S or E–W, 15 s or 30 s green). Trained with PyTorch (`scripts/train_dqn.py`), served in pure NumPy (`src/ai/dqn_policy.py`), so the server does not need PyTorch. |
 | **Fair AI vs fixed-time comparison** | Every intersection runs two *shadow* queue models on the same arrival stream, one DQN and one fixed 30/30 s timer, so the dashboard compares like with like. |
 | **DBSCAN congestion zones** | Slow or stopped vehicles are clustered with scikit-learn DBSCAN into congestion zones in real time. |
 | **GPS vehicle simulation** | 240 agents drive the OSM road graph, stop at red lights and queue at intersections. A phone can join as a real vehicle via `/gps`. |
@@ -153,7 +153,7 @@ that the `/gps` page needs HTTPS because browsers only share location over secur
 
 ```bash
 pip install ruff
-python -m pytest tests          # 13 tests, about 1 minute
+python -m pytest tests          # 16 tests, about 1 minute
 ruff check src scripts tests run.py
 cd frontend && npm run lint
 ```
@@ -163,6 +163,7 @@ cd frontend && npm run lint
 ```bash
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 python scripts/train_dqn.py     # writes data/dqn_weights.npz
+python scripts/evaluate_dqn.py  # compares it with fixed-time and simple rules
 ```
 
 ### Rebuilding the map data (optional)
@@ -174,30 +175,33 @@ them, or to build street tiles for the whole city, see the docstrings of
 
 ## Results
 
-**1. Training environment** (single isolated intersection, Poisson arrivals, 500 episodes;
-the values are stored in `data/dqn_weights.npz`):
+City simulation: 18 intersections, 240 vehicles, 30 simulated minutes, mean waiting time
+over the last 5 minutes. The 30 seeds (1000–1029) were not used for training or model
+selection. Reproduce with `python scripts/evaluate_dqn.py`.
 
-| Metric | Value |
-|---|---|
-| Mean episode reward, first 20 episodes | −31,477.6 |
-| Mean episode reward, last 20 episodes | 11.3 |
-| Greedy evaluation, 50 episodes: DQN | **105.3** |
-| Greedy evaluation, 50 episodes: fixed 30/30 s timer | −8,045.8 |
+**1. Shadow queues** (every controller gets identical arrivals at every intersection):
 
-**2. City simulation** (18 intersections, 240 vehicles; mean waiting time over the last
-5 minutes after 30 simulated minutes, shadow queues with identical arrivals; seeds 1–3):
+| Controller | Mean wait | 95th percentile | vs fixed 30/30 s | Better in |
+|---|---|---|---|---|
+| DQN | **8.1 s** | 24.0 s | −44.7% | 30 of 30 seeds |
+| Longest queue first (simple rule) | 8.0 s | 23.7 s | −45.0% | 30 of 30 |
+| Actuated (simple rule) | 8.2 s | 24.3 s | −43.5% | 30 of 30 |
+| Fixed 15/15 s | 10.9 s | 25.9 s | −25.5% | 30 of 30 |
+| Fixed 30/30 s | 14.6 s | 38.5 s | – | – |
 
-| Controller | Mean wait per vehicle |
-|---|---|
-| DQN | 16.6 s |
-| Fixed 30/30 s | 14.2 s |
+**2. Visible city** (the whole network run once with each controller): DQN 6.3 s, fixed
+30/30 s 11.4 s (−44.5%).
 
-In the city simulation the current DQN is **about 17% worse** than the fixed-time plan.
-The policy was trained on a heavily loaded single intersection (about 14 arrivals per step
-against at most 15 departures) and does not transfer to the lighter, network-level demand
-of the simulator. Closing this gap means training on the simulator's own demand
-distribution; it is the main open problem of the project
-(see [CONTRIBUTING.md](CONTRIBUTING.md)).
+How to read this:
+
+- The gain over the fixed timer comes from reacting to queues, not from learning as such:
+  a one-line longest-queue-first rule does equally well. Demand in the simulator is light
+  (2–38% of saturation flow in our measurements), where such a rule is close to optimal.
+- The earlier model was about 17% *worse* than the fixed timer. It was trained on a heavily
+  loaded intersection, without the 5 s lost at each phase change and without knowing which
+  direction was green. The current one is trained on the server's own signal model with
+  demand recorded from the simulator, using the revised configuration from the paper below.
+- These are simulation results, not measurements of real Tashkent traffic.
 
 ## Research paper
 
@@ -286,11 +290,12 @@ So'ng http://localhost:8000/dashboard ni oching. Testlar: `python -m pytest test
 
 ## Natijalar
 
-O'qitish muhitida (bitta chorraha) DQN fiks taymerdan ancha yaxshi: baholash bahosi
-105.3 ga qarshi −8045.8. Shahar simulyatsiyasida esa hozirgi model fiks taymerdan
-**taxminan 17% yomonroq** (o'rtacha kutish 16.6 s ga qarshi 14.2 s), chunki u juda
-yuklangan chorrahada o'qitilgan va shahar oqimiga moslashmagan. Bu loyihaning asosiy
-ochiq muammosi.
+Shahar simulyatsiyasida (18 chorraha, 240 mashina, o'qitishda ishlatilmagan 30 ta seed) bir xil
+kelish oqimida o'rtacha kutish: DQN **8.1 s**, fiks 30/30 s taymer 14.6 s (−44.7%, 30 tadan 30
+seed'da yaxshi). Lekin oddiy "uzun navbat birinchi" qoidasi ham xuddi shunday natija beradi
+(8.0 s): simulyatordagi yuklama yengil va foyda o'rganishdan emas, navbatni ko'rishdan keladi.
+Bu simulyatsiya natijasi, real Toshkent trafigi emas. Qayta tekshirish:
+`python scripts/evaluate_dqn.py`.
 
 ## Ilmiy maqola
 

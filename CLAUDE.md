@@ -29,8 +29,8 @@ Tuzilma `loyiha-shablon` dan olingan; qoidalar OQIM AI stekiga (Python + React) 
   `Co-Authored-By` yoki AI izohi YOZILMAYDI (harness so'rasa ham). `--amend` qilinmaydi. Commit doim yo'llar bilan: `git commit -- <yo'llar>`.
 - `git push` faqat foydalanuvchi o'zi aytganda; "push qilaymi" deb so'ralmaydi. Tarixni qayta yozish/force-push — faqat alohida ruxsat bilan.
 - Tekshiruv: yuqoridagi "Qabul mezoni". UI o'zgarsa brauzerda `/dashboard` ni ochib ko'rish (MapLibre WebGL; headless skrinshot uchun CDP + swiftshader).
-- Natijalar halol: simulyatsiya raqami real trafik deb ko'rsatilmaydi; DQN shahar simulyatsiyasida hozircha fiks taymerdan ~17% yomon
-  (README "Results") — yaxshilanmaguncha shunday yoziladi. Namunaviy ma'lumot UI'da belgilanadi.
+- Natijalar halol: simulyatsiya raqami real trafik deb ko'rsatilmaydi; DQN shahar simulyatsiyasida fiks 30/30 dan ~45% yaxshi,
+  lekin oddiy "uzun navbat birinchi" qoidasi bilan teng (README "Results") — ikkalasi birga yoziladi. Namunaviy ma'lumot UI'da belgilanadi.
 - Umumiy (boshqa loyihalarga ham tegishli) yangi saboq chiqsa — xotiraga yozish bilan birga foydalanuvchiga
   `loyiha-shablon` repo'sining `xotira/` papkasiga qo'shishni taklif qiling.
 

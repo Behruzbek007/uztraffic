@@ -136,13 +136,14 @@ def assign_axes(net: RoadNetwork, approaches: List[Tuple[str, str]]) -> Dict[Tup
 
 
 class CitySimulator:
-    def __init__(self, vehicle_count: int = VEHICLE_COUNT, seed: Optional[int] = None):
+    def __init__(self, vehicle_count: int = VEHICLE_COUNT, seed: Optional[int] = None,
+                 policy: Optional[DQNPolicy] = None):
         if seed is not None:
             random.seed(seed)
         self.roads = get_roads()
         self.geojson = roads_geojson(self.roads)
         self.net = RoadNetwork(self.roads)
-        self.policy = DQNPolicy()
+        self.policy = policy or DQNPolicy()
         self.mode = "ai"
         self.clock = 0.0
         self.events: Deque[dict] = deque(maxlen=EVENTS_KEPT)
@@ -177,7 +178,7 @@ class CitySimulator:
                                          initial_green=random.uniform(5, 30))
         it.shadow_ai = QueueModel(self.policy)
         it.shadow_fixed = QueueModel(None)
-        q = self.policy.q_values(make_state(0, 0, 0))
+        q = self.policy.q_values(make_state(0, 0, it.controller.phase))
         it.q, it.action = [round(float(x), 3) for x in q], int(np.argmax(q))
         for key, axis in it.approaches.items():
             self._approach[key] = (it, axis)

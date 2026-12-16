@@ -98,6 +98,15 @@ def fixed_decide(controller: SignalController) -> Tuple[str, float]:
     return other_axis(controller.phase), FIXED_GREEN_S
 
 
+def guard_max_green(controller: SignalController, axis: str, green: float,
+                    ns_queue: int, ew_queue: int) -> Tuple[str, bool]:
+    """Maksimal yashil cheklovi: (o'q, cheklov ishladimi). O'qitishda ham shu ishlatiladi."""
+    waiting_other = ew_queue if controller.phase == "NS" else ns_queue
+    guarded = (axis == controller.phase and waiting_other > 0
+               and controller.green_time + green > MAX_GREEN_S)
+    return (other_axis(axis) if guarded else axis), guarded
+
+
 def dqn_decide(policy: DQNPolicy, controller: SignalController,
                ns_queue: int, ew_queue: int) -> Tuple[str, float, int, np.ndarray, bool]:
     """
@@ -106,29 +115,31 @@ def dqn_decide(policy: DQNPolicy, controller: SignalController,
     Agar DQN joriy yashilni uzaytirib uni 90 s dan oshirmoqchi bo'lsa va qarama-qarshi
     o'qda kutayotgan mashina bo'lsa, yashil boshqa o'qqa beriladi.
     """
-    q = policy.q_values(make_state(ns_queue, ew_queue, controller.decisions))
+    q = policy.q_values(make_state(ns_queue, ew_queue, controller.phase))
     action = int(np.argmax(q))
     axis, green = ACTIONS[action]
-    waiting_other = ew_queue if controller.phase == "NS" else ns_queue
-    guarded = (axis == controller.phase and waiting_other > 0
-               and controller.green_time + green > MAX_GREEN_S)
-    if guarded:
-        axis = other_axis(axis)
+    axis, guarded = guard_max_green(controller, axis, green, ns_queue, ew_queue)
     return axis, float(green), action, q, guarded
 
 
 class QueueModel:
     """Bitta chorraha, bitta boshqaruvchi uchun soya navbat simulyatsiyasi."""
 
-    def __init__(self, policy: Optional[DQNPolicy]):
-        """policy=None — fiks taymer, aks holda DQN."""
+    def __init__(self, policy: Optional[DQNPolicy],
+                 decide: Optional[Callable[["QueueModel"], Tuple[str, float]]] = None):
+        """
+        policy=None — fiks taymer, aks holda DQN. decide berilsa, qarorni u qabul qiladi:
+        scripts/train_dqn.py shu orqali server ishlatadigan modelning o'zida o'qitadi.
+        """
         self.queues: Dict[str, Deque[float]] = {a: deque() for a in AXES}
         self.served: Deque[Tuple[float, float]] = deque()   # (ketish vaqti, kutish)
         self.arrived = 0                                    # jami kelgan mashinalar
         self._credit = 0.0
         self._policy = policy
-        decide = self._dqn_decide if policy else fixed_decide
-        self.controller = SignalController(decide)
+        if decide:
+            self.controller = SignalController(lambda _controller: decide(self))
+        else:
+            self.controller = SignalController(self._dqn_decide if policy else fixed_decide)
 
     def _dqn_decide(self, controller: SignalController) -> Tuple[str, float]:
         axis, green, *_ = dqn_decide(self._policy, controller,

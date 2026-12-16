@@ -164,12 +164,14 @@ def test_dqn_inference():
 
     assert "torch" not in sys.modules
     policy = DQNPolicy()
-    state = make_state(12, 3, 4)
-    np.testing.assert_allclose(state, [12 / 50, 3 / 50, 0.4], rtol=1e-6)
+    state = make_state(12, 3, "EW")
+    np.testing.assert_allclose(
+        state, [np.log(13) / np.log(1001), np.log(4) / np.log(1001), 9 / 16, 1.0], rtol=1e-6)
+    assert make_state(12, 3, "NS")[3] == 0.0
     q = policy.q_values(state)
     assert q.shape == (4,)
     assert policy.act(state) == int(np.argmax(q))
-    batch = policy.q_values(np.stack([state, make_state(0, 20, 1), make_state(30, 0, 9)]))
+    batch = policy.q_values(np.stack([state, make_state(0, 20, "NS"), make_state(30, 0, "EW")]))
     assert batch.shape == (3, 4)
     np.testing.assert_allclose(batch[0], q, rtol=1e-5)
     assert len(ACTIONS) == 4 and ACTIONS[2] == ("NS", 30)
@@ -192,6 +194,49 @@ def test_fixed_signal_cycle():
     assert states[64] == ("EW", "yellow")
 
     print("✅ Fiks svetofor sikli testi muvaffaqiyatli")
+
+
+def test_dqn_rejects_old_weights(tmp_path=None):
+    """Eski (3 kirishli) og'irliklar jimgina noto'g'ri qaror bermasin — aniq xato chiqsin"""
+    import tempfile
+    from pathlib import Path
+    import numpy as np
+    from src.ai.dqn_policy import DQNPolicy
+
+    sizes = [3, 128, 128, 64, 4]
+    arrays = {}
+    for i, (a, b) in enumerate(zip(sizes, sizes[1:]), start=1):
+        arrays[f"W{i}"], arrays[f"b{i}"] = np.zeros((a, b)), np.zeros(b)
+    path = Path(tmp_path or tempfile.mkdtemp()) / "old.npz"
+    np.savez(path, **arrays)
+    try:
+        DQNPolicy(path)
+    except ValueError as e:
+        assert "train_dqn.py" in str(e)
+    else:
+        raise AssertionError("eski format qabul qilinmasligi kerak")
+
+    print("✅ Eski og'irliklar testi muvaffaqiyatli")
+
+
+def test_dqn_beats_fixed_on_shared_demand():
+    """Saqlangan model bir xil kelish oqimida fiks taymerdan qisqaroq kutish beradi"""
+    import numpy as np
+    from src.ai.dqn_policy import DQNPolicy
+    from src.simulation.signals import QueueModel
+
+    policy = DQNPolicy()
+    rng = np.random.default_rng(7)
+    waits = {"dqn": [], "fixed": []}
+    for rates in [(0.01, 0.03), (0.05, 0.04), (0.10, 0.07), (0.15, 0.10)]:
+        demand = rng.poisson(rates, size=(1800, 2)).tolist()
+        for name, model in (("dqn", QueueModel(policy)), ("fixed", QueueModel(None))):
+            for t, (ns, ew) in enumerate(demand):
+                model.tick(float(t), {"NS": ns, "EW": ew})
+            waits[name].append(np.mean(list(model.wait_samples(1800.0))))
+    assert np.mean(waits["dqn"]) < np.mean(waits["fixed"]), waits
+
+    print("✅ DQN va fiks taymer taqqoslash testi muvaffaqiyatli")
 
 
 def _check_snapshot(snapshot):
@@ -387,6 +432,8 @@ def run_all_tests():
         test_city_simulator,
         test_dqn_inference,
         test_fixed_signal_cycle,
+        test_dqn_rejects_old_weights,
+        test_dqn_beats_fixed_on_shared_demand,
         test_snapshot_schema,
         test_fair_comparison,
         test_api_mode_and_emergency,

@@ -60,7 +60,7 @@ export const en: Dict = {
     next: 'Next',
     more: (title: string) => `${title} — learn more`,
     items: [
-      { title: 'Smart signals', chip: 'DQN', text: 'A neural network reads the queues and decides for itself how long the green light stays on.', meta: ['3 inputs', '4 actions'], alt: 'A green traffic light at night' },
+      { title: 'Smart signals', chip: 'DQN', text: 'A neural network reads the queues and decides for itself how long the green light stays on.', meta: ['4 inputs', '4 actions'], alt: 'A green traffic light at night' },
       { title: 'Intersection analytics', chip: 'Live', planned: true, text: 'Queue length and waiting time in each direction refresh every 2 seconds.', meta: ['NS · EW', '2 s'], alt: 'A busy intersection from above' },
       { title: 'Congestion zones', chip: 'DBSCAN', text: 'Density-based clustering finds congestion hotspots on the map.', meta: ['Clusters', 'Noise filter'], alt: 'Night-time city roads from above' },
       { title: 'Green wave', chip: 'Ambulance', text: 'Signals along the route turn green 30 seconds before the vehicle arrives.', meta: ['30 s ahead', 'Priority'], alt: 'An ambulance with its lights on' },
@@ -108,7 +108,7 @@ export const en: Dict = {
     items: [
       { title: 'Data', text: 'GPS coordinates arrive from vehicles and phones and are matched to Tashkent’s roads in OpenStreetMap.', code: 'lat, lng → road segment' },
       { title: 'Analysis', text: 'DBSCAN finds places where vehicles are densely packed and marks congestion zones on the map.', code: 'DBSCAN → zones' },
-      { title: 'Decision', text: 'At each intersection a DQN agent reads the queues and picks the most useful of four actions.', code: '[NS, EW, time] → argmax Q' },
+      { title: 'Decision', text: 'At each intersection a DQN agent reads the queues and picks the most useful of four actions.', code: '[NS, EW, phase] → argmax Q' },
       { title: 'Action', text: 'The signal phase switches. When an ambulance sets out, the route turns green ahead of it.', code: 'phase ← decision' },
     ],
   },
