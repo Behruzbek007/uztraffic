@@ -81,9 +81,11 @@ type Comparison = {
 
 `POST /api/vehicles/update` accepts `vehicle_id`, `latitude`, `longitude`, `speed`, and optional `heading`.
 
+- `vehicle_id`: non-empty string, at most 20 characters
 - `latitude`: between -90 and 90
 - `longitude`: between -180 and 180
 - `speed`: greater than or equal to 0
+- `heading`: optional (default `0.0`), from 0 up to, but not including, 360
 - Missing required fields or invalid values return HTTP 422.
 
 ## Halollik qoidalari
