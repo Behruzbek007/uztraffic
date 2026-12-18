@@ -24,3 +24,7 @@ jobs:
             - if you would like to work on something, look at the [good first issues](https://github.com/Behruzbek007/uztraffic/labels/good%20first%20issue) and comment on the one you pick.
 
             Questions are welcome in English or Uzbek. / Savollarni o'zbek tilida ham yozishingiz mumkin.
+          # v3 ikkala xabarni ham majburiy so'raydi, aks holda har issue'da yiqiladi. Workflow faqat
+          # issue'larda ishga tushgani uchun bu matn hech qachon chiqmaydi.
+          pr_message: |
+            Thanks for your first pull request to OQIM AI!
