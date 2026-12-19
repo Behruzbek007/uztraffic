@@ -147,6 +147,17 @@ async def gps_page():
 # ──────────────────────────────────────────
 # Kontrakt: REST
 # ──────────────────────────────────────────
+@app.get("/api/health")
+async def get_health():
+    if simulator is None:
+        raise HTTPException(503, "Simulyatsiya tayyor emas")
+    return {
+        "status": "ok",
+        "intersections": len(simulator.intersections),
+        "vehicles": len(simulator.vehicles),
+    }
+
+
 @app.get("/api/state")
 async def get_state():
     return simulator.snapshot

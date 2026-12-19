@@ -51,6 +51,7 @@ type Event = { id: string; t: string; kind: 'phase'|'zone'|'emergency'|'mode'|'g
 ## REST
 | Metod | Yo‘l | Javob |
 |---|---|---|
+| GET | `/api/health` | `{ status: "ok", intersections, vehicles }` (yoki simulyatsiya tayyor bo‘lmasa HTTP 503) |
 | GET | `/api/state` | `Snapshot` (WebSocket bilan bir xil) |
 | GET | `/api/roads` | GeoJSON `FeatureCollection` — ko‘chalar `LineString`, `properties: { highway, name }` |
 | GET | `/api/intersections/{id}/history?minutes=10` | `{ points: { t, queueNs, queueEw, wait, action, phase }[] }` |
