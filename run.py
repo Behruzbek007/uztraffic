@@ -48,7 +48,8 @@ def run_server():
         print(f"   {Colors.CYAN}GPS Tracker:{Colors.RESET} http://localhost:8000/gps")
         print(f"   {Colors.CYAN}API Hujjat:{Colors.RESET} http://localhost:8000/docs\n")
         
-        print(f"{Colors.YELLOW}⚠️  ESLATMA: Agar birinchi marta bo'lsa, OSM ma'lumotlari 1-3 daqiqa yuklanadi.{Colors.RESET}\n")
+        if not (ROOT_DIR / "data" / "roads.json").exists():
+            print(f"{Colors.YELLOW}⚠️  ESLATMA: Agar birinchi marta bo'lsa, OSM ma'lumotlari 1-3 daqiqa yuklanadi.{Colors.RESET}\n")
         
         uvicorn.run("src.api.main:app", host="0.0.0.0", port=8000, reload=False, log_level="info")
         
@@ -58,8 +59,13 @@ def run_server():
     except Exception as e:
         print(f"{Colors.RED}❌ Xato: {e}{Colors.RESET}")
 
+def enable_ansi_colors():
+    if os.name == "nt":
+        os.system("color")
+
+
 if __name__ == "__main__":
-    os.system('color')
+    enable_ansi_colors()
     print_banner()
     try:
         run_server()
