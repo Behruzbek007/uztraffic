@@ -273,12 +273,12 @@ export function createCarLayer(onStats?: (s: Frame['stats']) => void) {
       clearTimeout(repaint)
       map = null
     },
-    render(_gl, matrix) {
+    render(_gl, { defaultProjectionData }) {
       if (!gl || !prog || !cur || !visible || !map) return
       const solid = isSolid()
       const n = fill(solid)
       // Merkator metri (boshlang‘ichga nisbatan) → maplibre Merkator birligi → ekran. z ham shu birlikda (balandlik)
-      const m = new Float32Array(mul(Array.from(matrix as ArrayLike<number>), [1 / EARTH, 0, 0, 0, 0, 1 / EARTH, 0, 0, 0, 0, 1 / EARTH, 0, ORIGIN_X / EARTH, ORIGIN_Y / EARTH, 0, 1]))
+      const m = new Float32Array(mul(Array.from(defaultProjectionData.mainMatrix), [1 / EARTH, 0, 0, 0, 0, 1 / EARTH, 0, 0, 0, 0, 1 / EARTH, 0, ORIGIN_X / EARTH, ORIGIN_Y / EARTH, 0, 1]))
       if (n) {
         const pxPerM = (512 * 2 ** map.getZoom()) / EARTH
         gl.useProgram(prog)
