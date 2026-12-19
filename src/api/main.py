@@ -10,14 +10,14 @@ import json
 import time
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
-from typing import Literal, Optional, Tuple
+from typing import Annotated, Literal, Optional, Tuple
 
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from src.simulation.city_simulator import TICK_S, CitySimulator
 
@@ -85,11 +85,11 @@ for _sub in ("_app", "photos", "brand", "city"):
 # So'rov modellari
 # ──────────────────────────────────────────
 class VehiclePosition(BaseModel):
-    vehicle_id: str
+    vehicle_id: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20)]
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     speed: float = Field(ge=0)          # km/soat
-    heading: float = 0.0
+    heading: float = Field(default=0.0, ge=0, lt=360)
 
 
 class ModeRequest(BaseModel):
