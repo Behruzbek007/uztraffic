@@ -389,6 +389,8 @@
     let lastSpeed = 0;
     let lastSentAt = new Date();
 
+    const MAX_LOG_ENTRIES = 100;
+
     function log(msg, type = '') {
       const logEl = document.getElementById('log');
       const entry = document.createElement('div');
@@ -396,6 +398,9 @@
       const time = new Date().toLocaleTimeString(LOCALES[lang], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       entry.textContent = `[${time}] ${msg}`;
       logEl.appendChild(entry);
+      while (logEl.children.length > MAX_LOG_ENTRIES) {
+        logEl.removeChild(logEl.firstElementChild);
+      }
       logEl.scrollTop = logEl.scrollHeight;
     }
 
@@ -427,13 +432,16 @@
         if (res.ok) {
           updateUI(lat, lng, speed);
           setPulse('active', 'connected');
+          return true;
         } else {
           log(tr('serverError', res.status), 'err');
           setPulse('error', 'serverErrorPulse');
+          return false;
         }
       } catch (e) {
         log(tr('noConnection', e.message), 'err');
         setPulse('error', 'cannotConnect');
+        return false;
       }
     }
 
@@ -494,8 +502,11 @@
       // Har 3 soniyada serverga yuborish
       intervalId = setInterval(async () => {
         if (lastPosition) {
-          await sendPosition(lastPosition.lat, lastPosition.lng, lastPosition.speed, lastPosition.heading);
-          log(`📍 ${lastPosition.lat.toFixed(5)}, ${lastPosition.lng.toFixed(5)} | ${lastPosition.speed.toFixed(1)} km/h`, 'ok');
+          const pos = lastPosition;
+          const ok = await sendPosition(pos.lat, pos.lng, pos.speed, pos.heading);
+          if (ok) {
+            log(`📍 ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} | ${pos.speed.toFixed(1)} km/h`, 'ok');
+          }
         } else {
           log(tr('gpsWaitingLog'), '');
         }
