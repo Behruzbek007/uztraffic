@@ -14,6 +14,7 @@ import { SozlamalarPage } from './pages/SozlamalarPage'
 import { useTheme } from './theme'
 import { useI18n } from '@/i18n/context'
 import { LangSwitch } from '@/i18n/LangSwitch'
+import { SnapshotDebug } from './live/SnapshotDebug'
 
 const PAGES: Record<PageId, ComponentType> = {
   xarita: XaritaPage,
@@ -99,6 +100,7 @@ export function Dashboard() {
                   <header className={cn(chrome.full && cn('pointer-events-auto self-start rounded-[22px] px-5 py-3', glassClass(chrome.glass)))}>
                     <p className={cn('flex items-center gap-1.5 text-[13px]', dark ? 'text-krem/60' : 'text-ash')}>
                       {t.shell.city} <Icon icon="tabler:chevron-right" className="size-3.5" /> {t.shell.area}
+                      {import.meta.env.DEV && <SnapshotDebug />}
                     </p>
                     <h1 className="mt-1 font-display text-[clamp(28px,3vw,38px)] font-bold leading-none tracking-[-0.035em]">{label}</h1>
                   </header>
