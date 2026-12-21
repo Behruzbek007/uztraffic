@@ -63,10 +63,11 @@ export function ChorrahaControl() {
                 <LevelChip level={spot.level} tone={t.dark ? 'dark' : 'light'} className="mt-2.5" />
               </div>
               <div className="flex gap-2">
-                <button className={cn('inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-medium', t.chipOff)}>
+                <span className={cn('self-center text-[12px]', t.muted)}>{tr.features.planned}</span>
+                <button disabled className={cn('inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-medium cursor-not-allowed', t.sub, t.muted)}>
                   <Icon icon="tabler:hand-stop" className="size-4" /> {tr.control.manual}
                 </button>
-                <button className={cn('inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-medium', t.chipOn)}>
+                <button disabled className={cn('inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-medium cursor-not-allowed', t.sub, t.muted)}>
                   <Icon icon="tabler:ambulance" className="size-4" /> {tr.control.greenWave}
                 </button>
               </div>
