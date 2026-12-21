@@ -157,6 +157,7 @@ def _run_gps_js(mode: str) -> dict:
         ["node", "-e", HARNESS_JS, script_src, mode],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=True,
     )
     return json.loads(proc.stdout)
