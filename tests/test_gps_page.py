@@ -144,7 +144,7 @@ vm.runInContext(scriptSrc, context);
 
 def _extract_script() -> str:
     html = GPS_HTML.read_text(encoding="utf-8")
-    match = re.search(r"<script\b[^>]*>(.*?)</script\s*>", html, re.DOTALL | re.IGNORECASE)
+    match = re.search(r"<script\b[^>]*>(.*?)</script\b[^>]*>", html, re.DOTALL | re.IGNORECASE)
     assert match is not None, "Expected inline <script> block in frontend/public/gps.html"
     return match.group(1)
 
