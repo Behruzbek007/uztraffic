@@ -11,6 +11,8 @@
 
 **Live demo: [oqim.numbo.uz](https://oqim.numbo.uz)** · [Dashboard](https://oqim.numbo.uz/dashboard) · [API docs](https://oqim.numbo.uz/docs)
 
+⭐ If you find OQIM AI useful or interesting, a star helps others discover it.
+
 [English](#oqim-ai) · [O'zbekcha](#ozbekcha)
 
 </div>
@@ -255,6 +257,8 @@ Jonli demo: **[oqim.numbo.uz](https://oqim.numbo.uz)**
 
 > **Holat:** tadqiqot prototipi. Barcha trafik simulyatsiya; real yo'llardagi samaradorlik
 > haqida da'vo qilinmaydi.
+
+⭐ Loyiha foydali yoki qiziqarli bo'lsa, star bosing: bu boshqalarga uni topishda yordam beradi.
 
 ## Muammo
 
