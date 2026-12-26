@@ -56,8 +56,10 @@ def run_server():
     except ImportError as e:
         print(f"{Colors.RED}❌ Kutubxona yetishmayapti: {e}{Colors.RESET}")
         print(f"Iltimos o'rnating: pip install -r requirements.txt")
+        sys.exit(1)
     except Exception as e:
         print(f"{Colors.RED}❌ Xato: {e}{Colors.RESET}")
+        sys.exit(1)
 
 def enable_ansi_colors():
     if os.name == "nt":
