@@ -12,10 +12,12 @@ from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Annotated, Literal, Optional, Tuple
 
-from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -75,6 +77,14 @@ app.add_middleware(
 )
 app.add_middleware(GZipMiddleware, minimum_size=2048)
 
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(_request: Request, exc: RequestValidationError):
+    # Standart javob kelgan qiymatni qaytaradi; u NaN yoki Infinity bo'lsa, JSON'ga yozilmaydi va 422 o'rniga 500 chiqadi
+    errors = [{k: v for k, v in e.items() if k != "input"} for e in exc.errors()]
+    return JSONResponse({"detail": jsonable_encoder(errors)}, status_code=422)
+
+
 # React build'ning statik papkalari (_app — JS/CSS, city — ko'chalar kataklari)
 for _sub in ("_app", "photos", "brand", "city"):
     if (FRONT_DIST / _sub).exists():
@@ -88,7 +98,8 @@ class VehiclePosition(BaseModel):
     vehicle_id: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20)]
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
-    speed: float = Field(ge=0)          # km/soat
+    # km/soat; yuqori chegara Infinity'ni ham to'sadi — u Snapshot'ga tushsa, JSON o'qib bo'lmas holga keladi
+    speed: float = Field(ge=0, le=300)
     heading: float = Field(default=0.0, ge=0, lt=360)
 
 
