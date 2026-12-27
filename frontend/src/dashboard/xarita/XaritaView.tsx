@@ -178,7 +178,8 @@ export function XaritaView({ selected, onSelect, settings, onSettings, layout, t
                       <Stat label={tr.map.totalQueue} value={spot.ns + spot.ew} className={t.sub} muted={t.muted} />
                       <Stat label={tr.map.greenEnds} value={`${spot.left} s`} className={t.sub} muted={t.muted} />
                     </div>
-                    <button className={cn('mt-auto flex h-11 items-center justify-center gap-2 rounded-full text-[13.5px] font-medium', t.cta)}>
+                    <p className={cn('mt-auto pb-2 text-center text-[12px]', t.muted)}>{tr.features.planned}</p>
+                    <button disabled className={cn('flex h-11 shrink-0 cursor-not-allowed items-center justify-center gap-2 rounded-full text-[13.5px] font-medium', t.sub, t.muted)}>
                       <Icon icon="tabler:ambulance" className="size-4" /> {tr.map.greenWave}
                     </button>
                   </motion.div>
