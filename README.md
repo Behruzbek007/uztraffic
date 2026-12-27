@@ -4,9 +4,9 @@
 
 **Deep-reinforcement-learning traffic signal control, simulated on real Tashkent streets**
 
-[![CI](https://github.com/Behruzbek007/uztraffic/actions/workflows/ci.yml/badge.svg)](https://github.com/Behruzbek007/uztraffic/actions/workflows/ci.yml)
+[![CI](https://github.com/behruzbuilds/uztraffic/actions/workflows/ci.yml/badge.svg)](https://github.com/behruzbuilds/uztraffic/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Behruzbek007/uztraffic/badge)](https://scorecard.dev/viewer/?uri=github.com/Behruzbek007/uztraffic)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/behruzbuilds/uztraffic/badge)](https://scorecard.dev/viewer/?uri=github.com/behruzbuilds/uztraffic)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 
 **Live demo: [oqim.numbo.uz](https://oqim.numbo.uz)** · [Dashboard](https://oqim.numbo.uz/dashboard) · [API docs](https://oqim.numbo.uz/docs)
@@ -49,7 +49,7 @@ better, and builds the tooling to test that question honestly.
 | **DBSCAN congestion zones** | Slow or stopped vehicles are clustered with scikit-learn DBSCAN into congestion zones in real time. |
 | **GPS vehicle simulation** | 240 agents drive the OSM road graph, stop at red lights and queue at intersections. A phone can join as a real vehicle via `/gps`. |
 | **Emergency vehicle priority** | `POST /api/emergency/route` plans an ambulance route and pre-empts the signals along it. |
-| **Dashboard** | React + MapLibre live map of central Tashkent with an in-browser traffic animation on the OSM street tiles. *Work in progress:* the analytics page shows live DQN and fixed-timer results from the backend simulation; the map and the intersection list still show clearly labelled sample data, and the emergency and events pages are placeholders (see [good first issues](https://github.com/Behruzbek007/uztraffic/labels/good%20first%20issue)). |
+| **Dashboard** | React + MapLibre live map of central Tashkent with an in-browser traffic animation on the OSM street tiles. *Work in progress:* the analytics page shows live DQN and fixed-timer results from the backend simulation; the map and the intersection list still show clearly labelled sample data, and the emergency and events pages are placeholders (see [good first issues](https://github.com/behruzbuilds/uztraffic/labels/good%20first%20issue)). |
 | **Two languages** | The web UI is available in Uzbek (default) and English; switch in the navbar, the sidebar or Settings. |
 | **REST + WebSocket API** | FastAPI with OpenAPI docs at `/docs`; a 1 Hz snapshot stream on `/ws/realtime`. Contract: [docs/dashboard-api.md](docs/dashboard-api.md). |
 
@@ -92,7 +92,7 @@ web UI. No API keys are needed. The map basemap is loaded from
 ### macOS / Linux
 
 ```bash
-git clone https://github.com/Behruzbek007/uztraffic.git
+git clone https://github.com/behruzbuilds/uztraffic.git
 cd uztraffic
 
 python3 -m venv venv
@@ -111,7 +111,7 @@ python run.py
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/Behruzbek007/uztraffic.git
+git clone https://github.com/behruzbuilds/uztraffic.git
 cd uztraffic
 
 python -m venv venv
@@ -232,10 +232,10 @@ If you use OQIM AI in your work, please cite it with [CITATION.cff](CITATION.cff
 
 ## Contributing
 
-Contributions are welcome — issues labelled [good first issue](https://github.com/Behruzbek007/uztraffic/labels/good%20first%20issue) are a good place to start. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+Contributions are welcome — issues labelled [good first issue](https://github.com/behruzbuilds/uztraffic/labels/good%20first%20issue) are a good place to start. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [Code of Conduct](CODE_OF_CONDUCT.md). First time? Follow the [workshop guide](docs/workshop.md); questions go to
-[Discussions](https://github.com/Behruzbek007/uztraffic/discussions). Bug reports and ideas go to
-[GitHub Issues](https://github.com/Behruzbek007/uztraffic/issues). Security problems: please report privately, see [SECURITY.md](SECURITY.md).
+[Discussions](https://github.com/behruzbuilds/uztraffic/discussions). Bug reports and ideas go to
+[GitHub Issues](https://github.com/behruzbuilds/uztraffic/issues). Security problems: please report privately, see [SECURITY.md](SECURITY.md).
 
 ## License
 

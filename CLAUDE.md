@@ -62,7 +62,7 @@ Tuzilma `loyiha-shablon` dan olingan; qoidalar OQIM AI stekiga (Python + React) 
 - Python 3.14+/3.15 da ilmiy paketlar wheel'i bo'lmasligi mumkin — venv `python3.12` yoki `uv` 3.13 bilan.
 - zsh `for r in "a b"; do set -- $r` so'zlarni bo'lmaydi — bunday skriptlar `bash -c` da.
 - `git rm` stage qiladi: keyingi `git commit` (yo'lsiz) uni boshqa commitga qo'shib yuboradi — commit doim `-- <yo'llar>` bilan.
-- Bu Mac'da global git identity yo'q: `git -c user.name=Behruzbek007 -c user.email=110017984+Behruzbek007@users.noreply.github.com commit …` (repo egasi Behruzbek007; Kirito514 va ybehruzbek ham shu muallifniki, ulardan hissa qo'shilmaydi).
+- Bu Mac'da global git identity yo'q: `git -c user.name=behruzbuilds -c user.email=110017984+behruzbuilds@users.noreply.github.com commit …` (repo egasi behruzbuilds; Kirito514 va ybehruzbek ham shu muallifniki, ulardan hissa qo'shilmaydi).
 - `src/services/`, `src/iot/`, `src/ai/` (dqn_policy'dan tashqari) — eski prototip, server ishlatmaydi (issue #35).
 
 ## Agentlar tuzilmasi

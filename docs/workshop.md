@@ -27,12 +27,12 @@ A hands-on session of about 90 minutes for students and new contributors.
 
 ## 1. Fork and clone
 
-On https://github.com/Behruzbek007/uztraffic press **Fork**, then:
+On https://github.com/behruzbuilds/uztraffic press **Fork**, then:
 
 ```bash
 git clone https://github.com/<your-username>/uztraffic.git
 cd uztraffic
-git remote add upstream https://github.com/Behruzbek007/uztraffic.git
+git remote add upstream https://github.com/behruzbuilds/uztraffic.git
 ```
 
 ## 2. Install and run
@@ -65,7 +65,7 @@ Everything should pass (lint may print warnings; issue #27 is about those).
 
 ## 4. Pick an issue
 
-- Open the [good first issues](https://github.com/Behruzbek007/uztraffic/labels/good%20first%20issue).
+- Open the [good first issues](https://github.com/behruzbuilds/uztraffic/labels/good%20first%20issue).
 - Choose one **nobody is assigned to**, and comment "I'd like to work on this".
 - Pairs are fine: one person types, the other reviews. In a workshop, agree with the facilitator
   so that two groups do not take the same issue.
@@ -90,7 +90,7 @@ and add `Closes #<issue number>`. The welcome bot replies; CI starts after a mai
 
 - The maintainer reviews your pull request; small change requests are normal.
 - To update your fork later: `git fetch upstream && git rebase upstream/main`.
-- Questions: [GitHub Discussions](https://github.com/Behruzbek007/uztraffic/discussions) (English or Uzbek).
+- Questions: [GitHub Discussions](https://github.com/behruzbuilds/uztraffic/discussions) (English or Uzbek).
 
 ## Facilitator checklist
 
@@ -109,6 +109,6 @@ and add `Closes #<issue number>`. The welcome bot replies; CI starts after a mai
 2. **Fork va clone:** repo sahifasida **Fork** → o'z nusxangizni `git clone` qiling (yuqoridagi 1-qadam).
 3. **O'rnatish va ishga tushirish:** 2-qadamdagi buyruqlar; http://localhost:8000/dashboard da xarita chiqishi kerak.
 4. **Tekshiruvlar:** `pytest`, `ruff`, `npm run lint` (3-qadam).
-5. **Vazifa tanlash:** [good first issue](https://github.com/Behruzbek007/uztraffic/labels/good%20first%20issue)lardan hech kimga biriktirilmaganini tanlab, ostiga "I'd like to work on this" deb yozing.
+5. **Vazifa tanlash:** [good first issue](https://github.com/behruzbuilds/uztraffic/labels/good%20first%20issue)lardan hech kimga biriktirilmaganini tanlab, ostiga "I'd like to work on this" deb yozing.
 6. **O'zgarish va PR:** alohida branch'da ishlang, tekshiruvlarni qayta yurgizing, PR oching va `Closes #raqam` yozing.
-7. **Savollar:** [Discussions](https://github.com/Behruzbek007/uztraffic/discussions) bo'limida, o'zbek yoki ingliz tilida.
+7. **Savollar:** [Discussions](https://github.com/behruzbuilds/uztraffic/discussions) bo'limida, o'zbek yoki ingliz tilida.
