@@ -7,6 +7,7 @@ orqali barcha mijozlarga yuboriladi va /api/state da qaytariladi.
 
 import asyncio
 import json
+import logging
 import time
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
@@ -29,6 +30,9 @@ FRONT_DIST = PROJECT_ROOT / "frontend" / "dist"   # yagona UI: React (cd fronten
 simulator: Optional[CitySimulator] = None
 connections: set[WebSocket] = set()
 
+# uvicorn faqat o'z loggerlarini sozlaydi: boshqa nomdagi loggerning INFO xabarlari ko'rinmay qoladi
+logger = logging.getLogger("uvicorn.error")
+
 
 async def simulation_loop():
     """Har TICK_S soniyada: qadam → barcha WebSocket mijozlarga Snapshot."""
@@ -41,8 +45,8 @@ async def simulation_loop():
                     await ws.send_text(message)
                 except Exception:
                     connections.discard(ws)
-        except Exception as exc:          # bitta qadam xatosi serverni to'xtatmasin
-            print(f"⚠️  Simulyatsiya qadamida xato: {exc!r}")
+        except Exception:                 # bitta qadam xatosi serverni to'xtatmasin
+            logger.exception("Simulyatsiya qadamida xato")
         next_tick += TICK_S
         await asyncio.sleep(max(0.0, next_tick - time.monotonic()))
 
@@ -50,15 +54,15 @@ async def simulation_loop():
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     global simulator
-    print("🚀 Simulyatsiya tayyorlanmoqda (Toshkent markazi)...")
+    logger.info("Simulyatsiya tayyorlanmoqda (Toshkent markazi)...")
     simulator = CitySimulator()
-    print(f"✅ {len(simulator.intersections)} chorraha, {len(simulator.vehicles)} mashina")
+    logger.info("%d chorraha, %d mashina", len(simulator.intersections), len(simulator.vehicles))
     task = asyncio.create_task(simulation_loop())
     yield
     task.cancel()
     with suppress(asyncio.CancelledError):
         await task
-    print("🛑 Server to'xtatildi")
+    logger.info("Server to'xtatildi")
 
 
 app = FastAPI(
