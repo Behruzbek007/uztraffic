@@ -128,6 +128,24 @@ vm.runInContext(scriptSrc, context);
     await intervalFn();
     const entries = elements.log.children.map((c) => ({ cls: c.className.trim(), text: c.textContent }));
     console.log(JSON.stringify({ directResult, sentCount: elements.sentCount.textContent, entries }));
+  } else if (mode === 'restart') {
+    const requests = [];
+    fetchBehavior = async (url, options) => {
+      const body = JSON.parse(options.body);
+      requests.push([body.latitude, body.longitude, body.speed]);
+      return { ok: true, status: 200 };
+    };
+    context.startTracking();
+    watchSuccess({ coords: { latitude: 41.31108, longitude: 69.24056, speed: 10, heading: 90 } });
+    await intervalFn();
+    context.stopTracking();
+    context.startTracking();
+    await intervalFn();
+    const beforeNewFix = requests.length;
+    // No speed in this fix: the page must not reuse the speed from before the stop.
+    watchSuccess({ coords: { latitude: 41.35, longitude: 69.3, speed: null, heading: 0 } });
+    await intervalFn();
+    console.log(JSON.stringify({ beforeNewFix, requests }));
   } else if (mode === 'log_cap') {
     for (let i = 1; i <= 150; i++) {
       context.log(`entry-${i}`, 'ok');
@@ -189,6 +207,12 @@ def test_send_position_success_returns_true_and_logs_ok():
     assert result["sentCount"] == "2 updates"
     ok_coord_logs = [e for e in result["entries"] if "📍" in e["text"] and "ok" in e["cls"]]
     assert len(ok_coord_logs) == 1
+
+
+def test_restart_sends_nothing_until_a_new_position_arrives():
+    result = _run_gps_js("restart")
+    assert result["beforeNewFix"] == 1
+    assert result["requests"] == [[41.31108, 69.24056, 36], [41.35, 69.3, 0]]
 
 
 def test_gps_log_keeps_only_last_100_entries():

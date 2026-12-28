@@ -521,6 +521,9 @@
 
       watchId = null;
       intervalId = null;
+      // Qayta boshlanganda eski joy yuborilmasin
+      lastPosition = null;
+      lastSpeed = 0;
 
       document.getElementById('toggleBtn').textContent = tr('start');
       document.getElementById('toggleBtn').className = 'btn-toggle start';
