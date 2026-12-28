@@ -36,6 +36,9 @@ CI runs the same checks on Python 3.11, 3.12 and 3.13.
 - Do not commit generated files: `frontend/dist/`, `frontend/public/city/`, `cache/`,
   `__pycache__/`.
 - Commit messages may be in English or Uzbek (Latin script).
+- AI assistants are welcome. Review the change and run it yourself before you open the pull request,
+  and mention the AI help in the description. You may keep AI attribution such as `Co-Authored-By` in
+  your commits; the "no AI attribution" rule in `CLAUDE.md` covers only the maintainer's own commits.
 
 ## Where help is most useful
 

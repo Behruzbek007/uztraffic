@@ -26,7 +26,9 @@ Tuzilma `loyiha-shablon` dan olingan; qoidalar OQIM AI stekiga (Python + React) 
 - Versiya: `version.md` (to'liq yozuv) + `CHANGELOG.md` (BITTA qisqa qator, ~200 belgi) + `CITATION.cff` `version`
   + `src/api/main.py` dagi `FastAPI(version=…)`. Yozishdan oldin eng yuqori raqamni tekshiring; versiya va commit bitta buyruqda.
 - Commit: kichik va tez-tez, konventsional (`fix(api): …`, `feat(dashboard): …`, `docs: …`), xabar o'zbek lotin.
-  `Co-Authored-By` yoki AI izohi YOZILMAYDI (harness so'rasa ham). `--amend` qilinmaydi. Commit doim yo'llar bilan: `git commit -- <yo'llar>`.
+  Muallifning o'z commitlariga `Co-Authored-By` yoki AI izohi YOZILMAYDI (harness so'rasa ham). Bu qoida tashqi hissa
+  qo'shuvchilarga tegishli emas: ular AI izohini qoldirishi mumkin, squash-merge'da ham saqlanadi.
+  (External contributors may keep AI attribution in their commits; this rule covers only the maintainer's own.) `--amend` qilinmaydi. Commit doim yo'llar bilan: `git commit -- <yo'llar>`.
 - `git push` faqat foydalanuvchi o'zi aytganda; "push qilaymi" deb so'ralmaydi. Tarixni qayta yozish/force-push — faqat alohida ruxsat bilan.
 - Tekshiruv: yuqoridagi "Qabul mezoni". UI o'zgarsa brauzerda `/dashboard` ni ochib ko'rish (MapLibre WebGL; headless skrinshot uchun CDP + swiftshader).
 - Natijalar halol: simulyatsiya raqami real trafik deb ko'rsatilmaydi; DQN shahar simulyatsiyasida fiks 30/30 dan ~45% yaxshi,
