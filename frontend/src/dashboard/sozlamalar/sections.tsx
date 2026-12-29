@@ -70,6 +70,7 @@ export function MotionRow({ s }: { s: SettingsModel }) {
     <Row title={t.title} desc={t.desc}>
       <Segmented
         id="motion"
+        label={t.title}
         value={s.theme.motion}
         onChange={s.theme.setMotion}
         options={[
@@ -227,7 +228,7 @@ export function LanguageRow() {
   const { lang, setLang, t } = useI18n()
   return (
     <Row title={t.lang.settingsTitle} desc={t.lang.settingsDesc}>
-      <Segmented id="lang" value={lang} onChange={setLang} options={LANGS.map((l) => ({ id: l, label: t.lang[l] }))} />
+      <Segmented id="lang" label={t.lang.settingsTitle} value={lang} onChange={setLang} options={LANGS.map((l) => ({ id: l, label: t.lang[l] }))} />
     </Row>
   )
 }
