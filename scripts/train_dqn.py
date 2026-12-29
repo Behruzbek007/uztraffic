@@ -8,8 +8,7 @@ bir-biridan farq qilmaydi.
 Kelish oqimi: epizodlarning yarmi shahar simulyatoridan yozib olingan chorraha oqimi, yarmi
 keng oraliqdagi Poisson oqimi — agent faqat bitta yuklamaga o'rganib qolmasligi uchun.
 
-Usul (B. Yuldoshev, "Adaptive Traffic Signal Control of an Isolated Urban Intersection with
-Deep Q-Networks: A Paired, Multi-Seed Comparison with Rule-Based Controllers", 3.4-bo'lim):
+Usul (muallifning nashrga tayyorlanayotgan maqolasi, 3.4-bo'lim):
     - mukofot faqat ideal serverdan ortiqcha navbatni jazolaydi (o'sishi va darajasi);
     - diskont faza davomiyligiga bog'liq (gamma har 15 s uchun);
     - epizod oxiri — vaqt chegarasi, terminal holat emas;
