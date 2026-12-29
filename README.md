@@ -207,11 +207,8 @@ How to read this:
 
 ## Research paper
 
-The method is described in a paper by the author:
-
-> B. Yuldoshev. *Adaptive Traffic Signal Control of an Isolated Urban Intersection with
-> Deep Q-Networks: A Paired, Multi-Seed Simulation Study with Rule-Based Baselines, Reward
-> Ablation and Observation-Robustness Analysis.* Manuscript, 2026.
+A paper describing the method is in preparation for publication. The reference will be
+added here once it is available.
 
 If you use OQIM AI in your work, please cite it with [CITATION.cff](CITATION.cff)
 (GitHub's "Cite this repository" button).
@@ -303,9 +300,8 @@ Bu simulyatsiya natijasi, real Toshkent trafigi emas. Qayta tekshirish:
 
 ## Ilmiy maqola
 
-Usul muallifning *"Adaptive Traffic Signal Control of an Isolated Urban Intersection with
-Deep Q-Networks…"* (2026, qo'lyozma) maqolasida yoritilgan. Iqtibos uchun:
-[CITATION.cff](CITATION.cff).
+Usul haqidagi maqola nashrga tayyorlanmoqda. Havola chiqqach shu yerga qo'shiladi.
+Iqtibos uchun: [CITATION.cff](CITATION.cff).
 
 ## Ma'lumotlar va litsenziya
 
