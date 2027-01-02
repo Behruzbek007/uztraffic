@@ -7,15 +7,18 @@ orqali barcha mijozlarga yuboriladi va /api/state da qaytariladi.
 
 import asyncio
 import json
+import logging
 import time
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Annotated, Literal, Optional, Tuple
 
-from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -26,6 +29,9 @@ FRONT_DIST = PROJECT_ROOT / "frontend" / "dist"   # yagona UI: React (cd fronten
 
 simulator: Optional[CitySimulator] = None
 connections: set[WebSocket] = set()
+
+# uvicorn faqat o'z loggerlarini sozlaydi: boshqa nomdagi loggerning INFO xabarlari ko'rinmay qoladi
+logger = logging.getLogger("uvicorn.error")
 
 
 async def simulation_loop():
@@ -39,8 +45,8 @@ async def simulation_loop():
                     await ws.send_text(message)
                 except Exception:
                     connections.discard(ws)
-        except Exception as exc:          # bitta qadam xatosi serverni to'xtatmasin
-            print(f"⚠️  Simulyatsiya qadamida xato: {exc!r}")
+        except Exception:                 # bitta qadam xatosi serverni to'xtatmasin
+            logger.exception("Simulyatsiya qadamida xato")
         next_tick += TICK_S
         await asyncio.sleep(max(0.0, next_tick - time.monotonic()))
 
@@ -48,15 +54,15 @@ async def simulation_loop():
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     global simulator
-    print("🚀 Simulyatsiya tayyorlanmoqda (Toshkent markazi)...")
+    logger.info("Simulyatsiya tayyorlanmoqda (Toshkent markazi)...")
     simulator = CitySimulator()
-    print(f"✅ {len(simulator.intersections)} chorraha, {len(simulator.vehicles)} mashina")
+    logger.info("%d chorraha, %d mashina", len(simulator.intersections), len(simulator.vehicles))
     task = asyncio.create_task(simulation_loop())
     yield
     task.cancel()
     with suppress(asyncio.CancelledError):
         await task
-    print("🛑 Server to'xtatildi")
+    logger.info("Server to'xtatildi")
 
 
 app = FastAPI(
@@ -75,6 +81,14 @@ app.add_middleware(
 )
 app.add_middleware(GZipMiddleware, minimum_size=2048)
 
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(_request: Request, exc: RequestValidationError):
+    # Standart javob kelgan qiymatni qaytaradi; u NaN yoki Infinity bo'lsa, JSON'ga yozilmaydi va 422 o'rniga 500 chiqadi
+    errors = [{k: v for k, v in e.items() if k != "input"} for e in exc.errors()]
+    return JSONResponse({"detail": jsonable_encoder(errors)}, status_code=422)
+
+
 # React build'ning statik papkalari (_app — JS/CSS, city — ko'chalar kataklari)
 for _sub in ("_app", "photos", "brand", "city"):
     if (FRONT_DIST / _sub).exists():
@@ -88,7 +102,8 @@ class VehiclePosition(BaseModel):
     vehicle_id: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20)]
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
-    speed: float = Field(ge=0)          # km/soat
+    # km/soat; yuqori chegara Infinity'ni ham to'sadi — u Snapshot'ga tushsa, JSON o'qib bo'lmas holga keladi
+    speed: float = Field(ge=0, le=300)
     heading: float = Field(default=0.0, ge=0, lt=360)
 
 
@@ -147,6 +162,17 @@ async def gps_page():
 # ──────────────────────────────────────────
 # Kontrakt: REST
 # ──────────────────────────────────────────
+@app.get("/api/health")
+async def get_health():
+    if simulator is None:
+        raise HTTPException(503, "Simulyatsiya tayyor emas")
+    return {
+        "status": "ok",
+        "intersections": len(simulator.intersections),
+        "vehicles": len(simulator.vehicles),
+    }
+
+
 @app.get("/api/state")
 async def get_state():
     return simulator.snapshot

@@ -6,7 +6,7 @@ authors:
   - family-names: Yuldoshev
     given-names: "Behro'z"
     affiliation: Vatan University
-repository-code: "https://github.com/Behruzbek007/uztraffic"
+repository-code: "https://github.com/behruzbuilds/uztraffic"
 license: MIT
 version: "3.4.0"
 keywords:
@@ -16,12 +16,3 @@ keywords:
   - traffic simulation
   - OpenStreetMap
   - Tashkent
-preferred-citation:
-  type: unpublished
-  title: "Adaptive Traffic Signal Control of an Isolated Urban Intersection with Deep Q-Networks: A Paired, Multi-Seed Simulation Study with Rule-Based Baselines, Reward Ablation and Observation-Robustness Analysis"
-  authors:
-    - family-names: Yuldoshev
-      given-names: "Behro'z"
-      affiliation: Vatan University
-  year: 2026
-  notes: "Manuscript"

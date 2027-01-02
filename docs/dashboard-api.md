@@ -51,6 +51,7 @@ type Event = { id: string; t: string; kind: 'phase'|'zone'|'emergency'|'mode'|'g
 ## REST
 | Metod | Yo‘l | Javob |
 |---|---|---|
+| GET | `/api/health` | `{ status: "ok", intersections, vehicles }` (yoki simulyatsiya tayyor bo‘lmasa HTTP 503) |
 | GET | `/api/state` | `Snapshot` (WebSocket bilan bir xil) |
 | GET | `/api/roads` | GeoJSON `FeatureCollection` — ko‘chalar `LineString`, `properties: { highway, name }` |
 | GET | `/api/intersections/{id}/history?minutes=10` | `{ points: { t, queueNs, queueEw, wait, action, phase }[] }` |
@@ -84,7 +85,7 @@ type Comparison = {
 - `vehicle_id`: non-empty string, at most 20 characters
 - `latitude`: between -90 and 90
 - `longitude`: between -180 and 180
-- `speed`: greater than or equal to 0
+- `speed`: between 0 and 300 km/h
 - `heading`: optional (default `0.0`), from 0 up to, but not including, 360
 - Missing required fields or invalid values return HTTP 422.
 

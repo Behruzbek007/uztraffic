@@ -26,7 +26,9 @@ Tuzilma `loyiha-shablon` dan olingan; qoidalar OQIM AI stekiga (Python + React) 
 - Versiya: `version.md` (to'liq yozuv) + `CHANGELOG.md` (BITTA qisqa qator, ~200 belgi) + `CITATION.cff` `version`
   + `src/api/main.py` dagi `FastAPI(version=…)`. Yozishdan oldin eng yuqori raqamni tekshiring; versiya va commit bitta buyruqda.
 - Commit: kichik va tez-tez, konventsional (`fix(api): …`, `feat(dashboard): …`, `docs: …`), xabar o'zbek lotin.
-  `Co-Authored-By` yoki AI izohi YOZILMAYDI (harness so'rasa ham). `--amend` qilinmaydi. Commit doim yo'llar bilan: `git commit -- <yo'llar>`.
+  Muallifning o'z commitlariga `Co-Authored-By` yoki AI izohi YOZILMAYDI (harness so'rasa ham). Bu qoida tashqi hissa
+  qo'shuvchilarga tegishli emas: ular AI izohini qoldirishi mumkin, squash-merge'da ham saqlanadi.
+  (External contributors may keep AI attribution in their commits; this rule covers only the maintainer's own.) `--amend` qilinmaydi. Commit doim yo'llar bilan: `git commit -- <yo'llar>`.
 - `git push` faqat foydalanuvchi o'zi aytganda; "push qilaymi" deb so'ralmaydi. Tarixni qayta yozish/force-push — faqat alohida ruxsat bilan.
 - Tekshiruv: yuqoridagi "Qabul mezoni". UI o'zgarsa brauzerda `/dashboard` ni ochib ko'rish (MapLibre WebGL; headless skrinshot uchun CDP + swiftshader).
 - Natijalar halol: simulyatsiya raqami real trafik deb ko'rsatilmaydi; DQN shahar simulyatsiyasida fiks 30/30 dan ~45% yaxshi,
@@ -62,7 +64,7 @@ Tuzilma `loyiha-shablon` dan olingan; qoidalar OQIM AI stekiga (Python + React) 
 - Python 3.14+/3.15 da ilmiy paketlar wheel'i bo'lmasligi mumkin — venv `python3.12` yoki `uv` 3.13 bilan.
 - zsh `for r in "a b"; do set -- $r` so'zlarni bo'lmaydi — bunday skriptlar `bash -c` da.
 - `git rm` stage qiladi: keyingi `git commit` (yo'lsiz) uni boshqa commitga qo'shib yuboradi — commit doim `-- <yo'llar>` bilan.
-- Bu Mac'da global git identity yo'q: `git -c user.name=Behruzbek007 -c user.email=110017984+Behruzbek007@users.noreply.github.com commit …` (repo egasi Behruzbek007; Kirito514 va ybehruzbek ham shu muallifniki, ulardan hissa qo'shilmaydi).
+- Bu Mac'da global git identity yo'q: `git -c user.name=behruzbuilds -c user.email=110017984+behruzbuilds@users.noreply.github.com commit …` (repo egasi behruzbuilds; Kirito514 va ybehruzbek ham shu muallifniki, ulardan hissa qo'shilmaydi).
 - `src/services/`, `src/iot/`, `src/ai/` (dqn_policy'dan tashqari) — eski prototip, server ishlatmaydi (issue #35).
 
 ## Agentlar tuzilmasi

@@ -3,7 +3,7 @@
 Thanks for your interest! Issues and pull requests are welcome, in English or Uzbek.
 
 New to the project? The [workshop guide](docs/workshop.md) walks from installation to your first pull request,
-and questions go to [GitHub Discussions](https://github.com/Behruzbek007/uztraffic/discussions).
+and questions go to [GitHub Discussions](https://github.com/behruzbuilds/uztraffic/discussions).
 
 ## Setting up
 
@@ -36,6 +36,9 @@ CI runs the same checks on Python 3.11, 3.12 and 3.13.
 - Do not commit generated files: `frontend/dist/`, `frontend/public/city/`, `cache/`,
   `__pycache__/`.
 - Commit messages may be in English or Uzbek (Latin script).
+- AI assistants are welcome. Review the change and run it yourself before you open the pull request,
+  and mention the AI help in the description. You may keep AI attribution such as `Co-Authored-By` in
+  your commits; the "no AI attribution" rule in `CLAUDE.md` covers only the maintainer's own commits.
 
 ## Where help is most useful
 

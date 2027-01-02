@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react'
+import { type KeyboardEvent, type ReactNode, useRef } from 'react'
 import { motion } from 'motion/react'
 import { Icon } from '@iconify/react'
 import { spring } from '@/lib/motion'
@@ -23,12 +23,24 @@ export function Toggle({ checked, onChange, label, disabled }: { checked: boolea
   )
 }
 
-export function Segmented<T extends string>({ id, value, options, onChange }: { id: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+export function Segmented<T extends string>({ id, value, options, onChange, label }: { id: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   const t = useTone()
+  const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const onKeyDown = (event: KeyboardEvent, index: number) => {
+    let next: number | null = null
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % options.length
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + options.length) % options.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = options.length - 1
+    if (next === null) return
+    event.preventDefault()
+    onChange(options[next].id)
+    refs.current[next]?.focus()
+  }
   return (
-    <div role="radiogroup" className={cn('inline-flex shrink-0 rounded-full p-1', t.dark ? 'bg-white/8' : 'bg-ink/5')}>
-      {options.map((o) => (
-        <button key={o.id} role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} className="relative h-8 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium">
+    <div role="radiogroup" aria-label={label} className={cn('inline-flex shrink-0 rounded-full p-1', t.dark ? 'bg-white/8' : 'bg-ink/5')}>
+      {options.map((o, index) => (
+        <button key={o.id} ref={(el) => { refs.current[index] = el }} type="button" role="radio" aria-checked={value === o.id} tabIndex={value === o.id ? 0 : -1} onKeyDown={(event) => onKeyDown(event, index)} onClick={() => onChange(o.id)} className="relative h-8 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium">
           {value === o.id && <motion.span layoutId={`seg-${id}`} transition={spring} className={cn('absolute inset-0 rounded-full shadow-sm', t.dark ? 'bg-white/15' : 'bg-white')} />}
           <span className={cn('relative', value !== o.id && t.muted)}>{o.label}</span>
         </button>
