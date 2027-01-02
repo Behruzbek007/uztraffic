@@ -53,7 +53,8 @@ const BOUNDS: [[number, number], [number, number]] = [
   [Math.min(...SPOTS.map((s) => s.lng)), Math.min(...SPOTS.map((s) => s.lat))],
   [Math.max(...SPOTS.map((s) => s.lng)), Math.max(...SPOTS.map((s) => s.lat))],
 ]
-const homePad = (p: PaddingOptions) => ({ top: p.top + 48, right: p.right + 64, bottom: p.bottom + 48, left: p.left + 48 })
+type Pad = Required<PaddingOptions>
+const homePad = (p: Pad) => ({ top: p.top + 48, right: p.right + 64, bottom: p.bottom + 48, left: p.left + 48 })
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 type Props = {
@@ -73,7 +74,7 @@ export function LiveMap({ mapStyle, labels, lanes, cars, traffic, density, selec
   const tr = useT()
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<MLMap | null>(null)
-  const pad = useRef<PaddingOptions>({ top: 0, right: 0, bottom: 0, left: 0 })
+  const pad = useRef<Pad>({ top: 0, right: 0, bottom: 0, left: 0 })
   pad.current = { top: 0, right: 0, bottom: 0, left: 0, ...padding }
   const pick = useRef(onSelect)
   pick.current = onSelect
@@ -611,7 +612,7 @@ function markWidth(k: number) {
 
 /* Kichik kartochka mashina ustida; tepada joy bo‘lmasa — ostida. Gorizontal holatda ekran va panellar
    (padding) ichida qisiladi. Mashina ko‘rinadigan hududdan chiqsa, kartochka yashirinadi. */
-function placePeek(m: MLMap, ll: [number, number], el: HTMLDivElement, P: PaddingOptions) {
+function placePeek(m: MLMap, ll: [number, number], el: HTMLDivElement, P: Pad) {
   const { x, y } = m.project(ll)
   const W = m.getContainer().clientWidth
   const H = m.getContainer().clientHeight
